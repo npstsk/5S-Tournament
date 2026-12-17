@@ -85,9 +85,8 @@
                         <div class="flex items-center gap-1 bg-indigo-50 text-indigo-700 px-3 py-1 rounded-xl border border-indigo-200/70 text-xs font-bold" title="คะแนนรวมสะสมทั้งปี">
                             <i data-lucide="star" class="w-3.5 h-3.5 text-indigo-500 fill-indigo-500"></i>
                             <span id="headerTotalPoints">0</span>
-                            <span class="hidden sm:inline font-medium text-indigo-500">แต้ม</span>
                         </div>
-                        <button onclick="logoutEmployee()" class="p-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 transition-colors" title="สลับบัญชี / ออกจากระบบ">
+                        <button onclick="logoutEmployee()" class="text-slate-400 hover:text-rose-600 transition-colors p-1.5 rounded-lg hover:bg-rose-50" title="ออกจากระบบ / สลับรหัสพนักงาน">
                             <i data-lucide="log-out" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -292,10 +291,14 @@
 
             <!-- Admin 4: Employees -->
             <div id="admin-content-employees" class="hidden glass-card rounded-3xl p-6 shadow-sm border border-slate-200 space-y-6">
-                <form onsubmit="addAdminEmployee(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <form onsubmit="addAdminEmployee(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 items-center">
                     <input type="text" id="newEmpId" required placeholder="รหัสพนักงาน (เช่น 620010)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-indigo-500 uppercase font-bold">
                     <input type="text" id="newEmpName" required placeholder="ชื่อ-นามสกุล" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-indigo-500">
                     <input type="text" id="newEmpDept" required placeholder="แผนก (เช่น ISSM, HR)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-indigo-500">
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer px-2">
+                        <input type="checkbox" id="newEmpIsAdmin" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        ให้สิทธิ์ Admin
+                    </label>
                     <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">+ เพิ่มพนักงาน</button>
                 </form>
                 <div class="overflow-x-auto">
@@ -305,6 +308,7 @@
                                 <th class="py-3 px-3">รหัสพนักงาน</th>
                                 <th class="py-3 px-3">ชื่อ-นามสกุล</th>
                                 <th class="py-3 px-3">แผนก</th>
+                                <th class="py-3 px-3 text-center">สิทธิ์เข้าหน้า Admin</th>
                                 <th class="py-3 px-3 text-right">จัดการ</th>
                             </tr>
                         </thead>
@@ -583,12 +587,14 @@
         let winnersDB = loadWinnersDB();
         let employeesDB = loadEmployeesDB();
         if (!employeesDB['620005']) {
-            employeesDB['620005'] = { id: '620005', name: 'นภสร ทีสกุล', dept: 'ISSM', scores: {} };
+            employeesDB['620005'] = { id: '620005', name: 'นภสร ทีสกุล', dept: 'ISSM', isAdmin: true, scores: {} };
+            saveEmployeesDB();
+        } else if (employeesDB['620005'].isAdmin === undefined) {
+            employeesDB['620005'].isAdmin = true;
             saveEmployeesDB();
         }
         let currentEmpId = localStorage.getItem(STORAGE_KEY_CURRENT_EMP) || null;
         let player = getActivePlayer();
-        let isAdminAuthenticated = false;
         let activeTimer = null;
         let currentGameState = {};
 
@@ -974,8 +980,11 @@
         }
 
         function openAdminTab() {
-            if (isAdminAuthenticated) switchTab('admin');
-            else { document.getElementById('adminPasswordInput').value = ''; document.getElementById('adminAuthError').classList.add('hidden'); document.getElementById('adminAuthModal').classList.remove('hidden'); }
+            if (player && player.isAdmin) {
+                switchTab('admin');
+            } else {
+                showToast('ไม่มีสิทธิ์เข้าถึงหน้านี้ (สำหรับแอดมินเท่านั้น)');
+            }
         }
         function closeAdminAuthModal() { document.getElementById('adminAuthModal').classList.add('hidden'); }
         function verifyAdminPassword(e) {
@@ -1081,16 +1090,30 @@
                     <td class="py-3 px-3 font-bold text-indigo-700">${emp.id}</td>
                     <td class="py-3 px-3">${emp.name}</td>
                     <td class="py-3 px-3 text-slate-500">${emp.dept}</td>
+                    <td class="py-3 px-3 text-center">
+                        <button onclick="toggleAdminRole('${emp.id}')" class="px-3 py-1 rounded-full text-xs font-bold transition-colors ${emp.isAdmin ? 'bg-indigo-100 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">
+                            ${emp.isAdmin ? 'Admin' : 'ผู้เล่นทั่วไป'}
+                        </button>
+                    </td>
                     <td class="py-3 px-3 text-right"><button onclick="deleteAdminEmployee('${emp.id}')" class="text-rose-500 hover:bg-rose-50 px-2.5 py-1 rounded-lg text-xs font-bold">ลบ</button></td>
                 </tr>`).join('');
+        }
+        function toggleAdminRole(id) {
+            if (!employeesDB[id]) return;
+            employeesDB[id].isAdmin = !employeesDB[id].isAdmin;
+            saveEmployeesDB();
+            if (id === currentEmpId) player = employeesDB[id];
+            renderAdminEmployees();
+            showToast(`อัปเดตสิทธิ์ของ ${id} เรียบร้อยแล้ว`);
         }
         function addAdminEmployee(e) {
             e.preventDefault();
             const id = document.getElementById('newEmpId').value.trim().toUpperCase();
             const name = document.getElementById('newEmpName').value.trim();
             const dept = document.getElementById('newEmpDept').value.trim();
+            const isAdmin = document.getElementById('newEmpIsAdmin').checked;
             if (!id || !name) return;
-            employeesDB[id] = { id, name, dept, scores: {} };
+            employeesDB[id] = { id, name, dept, isAdmin, scores: {} };
             saveEmployeesDB(); e.target.reset(); renderAdminEmployees(); renderLeaderboard(); showToast(`เพิ่มพนักงาน ${id} เรียบร้อย`);
         }
         function deleteAdminEmployee(id) {
