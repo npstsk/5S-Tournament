@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Annual Knowledge Tournament 2027</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Noto Sans Thai', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        gold: '#f59e0b',
+                        silver: '#94a3b8',
+                        bronze: '#d97706',
+                    },
+                    animation: {
+                        'bounce-short': 'bounce 0.5s ease-in-out 2',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                        'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(16px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.08) 0px, transparent 50%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        .game-card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .game-card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.1), 0 8px 10px -6px rgba(79, 70, 229, 0.05);
+        }
+        .match-item {
+            transition: all 0.2s ease;
+        }
+        .match-item.selected {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+        .match-item.matched {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+            color: #065f46;
+            opacity: 0.75;
+            pointer-events: none;
+        }
+        .match-item.wrong {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col">
+
+    <!-- Top Navigation / Header -->
+    <header class="sticky top-0 z-40 glass-card shadow-sm border-b border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center py-3 md:py-0 md:h-20 gap-3">
+                <!-- Logo & Title -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('hub')">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                        <i data-lucide="trophy" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-600 bg-clip-text text-transparent leading-tight">
+                            Annual Knowledge Tournament 2027
+                        </h1>
+                        <p class="text-xs text-slate-500 font-medium">ระบบแข่งขันตอบคำถามสะสมคะแนนประจำปี</p>
+                    </div>
+                </div>
+
+                <!-- Player Profile Badge -->
+                <div class="flex items-center gap-2 sm:gap-3 bg-slate-100/80 p-1.5 pr-3 rounded-2xl border border-slate-200/80 w-full md:w-auto justify-between md:justify-end">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-sm" id="headerAvatar">
+                            ผ
+                        </div>
+                        <div class="leading-tight">
+                            <div class="flex items-center gap-1.5">
+                                <span id="headerPlayerName" class="text-sm font-bold text-slate-800 max-w-[110px] sm:max-w-[150px] truncate">ผู้เล่นใหม่</span>
+                                <button onclick="openProfileModal()" class="text-slate-400 hover:text-indigo-600 transition-colors p-0.5 rounded" title="แก้ไขชื่อผู้เล่น">
+                                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <span id="headerPlayerDept" class="text-[11px] text-slate-500">แผนก IT & Digital</span>
+                        </div>
+                    </div>
+
+                    <div class="h-7 w-px bg-slate-200 mx-1 hidden sm:block"></div>
+
+                    <!-- Stats Pills & Logout -->
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1 bg-amber-50 text-amber-700 px-2.5 py-1 rounded-xl border border-amber-200/70 text-xs font-bold" title="Streak Bonus: เล่นต่อเนื่อง">
+                            <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500 fill-amber-500"></i>
+                            <span id="headerStreak">0</span>
+                        </div>
+                        <div class="flex items-center gap-1 bg-indigo-50 text-indigo-700 px-3 py-1 rounded-xl border border-indigo-200/70 text-xs font-bold" title="คะแนนรวมสะสมทั้งปี">
+                            <i data-lucide="star" class="w-3.5 h-3.5 text-indigo-500 fill-indigo-500"></i>
+                            <span id="headerTotalPoints">0</span>
+                            <span class="hidden sm:inline font-medium text-indigo-500">แต้ม</span>
+                        </div>
+                        <button onclick="logoutEmployee()" class="p-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 transition-colors" title="สลับบัญชี / ออกจากระบบ">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <nav class="flex space-x-1 sm:space-x-2 border-t border-slate-100 md:border-t-0 overflow-x-auto no-scrollbar pb-2 md:pb-0">
+                <button onclick="switchTab('hub')" id="tab-hub" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition-all whitespace-nowrap border-indigo-600 text-indigo-600 bg-indigo-50/50">
+                    <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                    <span>หน้าแรก / เลือกเกมส์</span>
+                </button>
+                <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition-all whitespace-nowrap border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    <span>ตารางคะแนน (Leaderboard)</span>
+                </button>
+                <button onclick="switchTab('rules')" id="tab-rules" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition-all whitespace-nowrap border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50">
+                    <i data-lucide="gift" class="w-4 h-4"></i>
+                    <span>กติกาและรางวัล</span>
+                </button>
+                <button onclick="openAdminTab()" id="tab-admin" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition-all whitespace-nowrap border-transparent text-slate-500 hover:text-indigo-700 hover:bg-indigo-50/40 ml-auto">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>สำหรับทีมงาน (Admin)</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ==================== TAB 1: GAME HUB ==================== -->
+        <section id="view-hub" class="animate-fade-in space-y-6">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-700 via-purple-700 to-fuchsia-600 text-white p-6 sm:p-8 shadow-xl shadow-indigo-500/20">
+                <div class="absolute right-0 top-0 -mt-12 -mr-12 w-64 h-64 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute left-1/3 bottom-0 -mb-16 w-48 h-48 rounded-full bg-pink-400/20 blur-xl"></div>
+                <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold border border-white/20">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            ซีซั่น 2027 เปิดรับคะแนนแล้ว!
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                            พิชิตภารกิจรายเดือน สะสมแต้มชิงรางวัลใหญ่สิ้นปี!
+                        </h2>
+                        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                            สนุกกับเกมส์ทดสอบความรู้รูปแบบใหม่ทุกเดือน เล่นครบต่อเนื่องรับโบนัส <strong class="text-amber-300">+50 แต้ม (Streak Bonus)</strong> ทันที
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                        <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/20 text-center min-w-[130px]">
+                            <div class="text-xs text-indigo-100 mb-1">อันดับของคุณ</div>
+                            <div class="text-2xl font-extrabold text-amber-300" id="hubRankBadge">#-</div>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/20 text-center min-w-[130px]">
+                            <div class="text-xs text-indigo-100 mb-1">เกมส์ที่เล่นแล้ว</div>
+                            <div class="text-2xl font-extrabold text-white" id="hubPlayedCount">0/3</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Header -->
+            <div class="flex items-center justify-between pt-2">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-5 h-5 text-indigo-600"></i>
+                        ตารางการแข่งขันประจำเดือน (Tournament Calendar)
+                    </h3>
+                    <p class="text-sm text-slate-500">คุณสามารถเล่นซ้ำเพื่อทำคะแนนสูงสุด (Best Score) ของแต่ละเดือนได้</p>
+                </div>
+            </div>
+
+            <!-- Monthly Game Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="gameCardsContainer">
+                <!-- Cards will be dynamically rendered via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: LEADERBOARD ==================== -->
+        <section id="view-leaderboard" class="hidden animate-fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="trophy" class="w-6 h-6 text-amber-500"></i>
+                        ตารางคะแนนรวมประจำปี (Tournament Leaderboard)
+                    </h2>
+                    <p class="text-sm text-slate-500">อัปเดตอันดับแบบเรียลไทม์ รวมคะแนนรายเดือนและโบนัสเล่นต่อเนื่อง (Streak Bonus)</p>
+                </div>
+                <button onclick="resetDemoData()" class="text-xs text-slate-500 hover:text-rose-600 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-rose-200 transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    รีเซ็ตคะแนนทดสอบของฉัน
+                </button>
+            </div>
+
+            <!-- Top 3 Podium Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end pt-2" id="podiumContainer">
+                <!-- Rendered via JS -->
+            </div>
+
+            <!-- Full Table -->
+            <div class="glass-card rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/80 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                <th class="py-4 px-4 sm:px-6 text-center w-20">อันดับ</th>
+                                <th class="py-4 px-4">ผู้เข้าแข่งขัน (รหัสพนักงาน)</th>
+                                <th class="py-4 px-4 hidden sm:table-cell">แผนก / ทีม</th>
+                                <th class="py-4 px-3 text-center">เดือน 1</th>
+                                <th class="py-4 px-3 text-center">เดือน 2</th>
+                                <th class="py-4 px-3 text-center">เดือน 3</th>
+                                <th class="py-4 px-3 text-center text-amber-600">Streak<br><span class="text-[10px] font-normal">โบนัส</span></th>
+                                <th class="py-4 px-4 sm:px-6 text-right text-indigo-700">คะแนนรวม</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: RULES & PRIZES ==================== -->
+        <section id="view-rules" class="hidden animate-fade-in space-y-8">
+            <!-- Scoring Rules -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2 mb-5">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                            <i data-lucide="calculator" class="w-4 h-4"></i>
+                        </div>
+                        เกณฑ์การคิดคะแนนรายเดือน
+                    </h3>
+                    <div class="space-y-4" id="rulesScoringContainer">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2 mb-5">
+                        <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="gift" class="w-4 h-4"></i>
+                        </div>
+                        รางวัลใหญ่ประจำปี (Grand Prizes)
+                    </h3>
+                    <div class="space-y-3" id="rulesPrizesContainer">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: ADMIN PANEL ==================== -->
+        <section id="view-admin" class="hidden animate-fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold mb-1">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Admin Mode
+                    </span>
+                    <h2 class="text-2xl font-bold text-slate-800">ระบบจัดการสำหรับทีมงาน (Admin Panel)</h2>
+                    <p class="text-sm text-slate-500">กำหนดรูปแบบเกมส์รายเดือน เปิด/ปิดรอบการแข่งขัน และแก้ไขคลังคำถามได้ทันที</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="resetAdminDefaults()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-rose-200 bg-white transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        รีเซ็ตข้อมูลเป็นค่าเริ่มต้น
+                    </button>
+                    <button onclick="lockAdmin()" class="text-xs font-semibold text-slate-600 hover:bg-slate-100 flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white transition-colors">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        ล็อกหน้า Admin
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Sub-Tabs -->
+            <div class="flex flex-wrap gap-2 bg-slate-100/80 p-1.5 rounded-2xl w-fit border border-slate-200">
+                <button onclick="switchAdminSubTab('schedule')" id="admin-sub-schedule" class="px-4 py-2 rounded-xl text-sm font-bold transition-all bg-white text-indigo-600 shadow-sm flex items-center gap-2">
+                    <i data-lucide="calendar-cog" class="w-4 h-4"></i>
+                    ตั้งค่าเกมส์รายเดือน
+                </button>
+                <button onclick="switchAdminSubTab('questions')" id="admin-sub-questions" class="px-4 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                    <i data-lucide="database" class="w-4 h-4"></i>
+                    จัดการคลังคำถาม
+                </button>
+                <button onclick="switchAdminSubTab('rules')" id="admin-sub-rules" class="px-4 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                    <i data-lucide="file-edit" class="w-4 h-4"></i>
+                    แก้ไขกติกาและรางวัล
+                </button>
+                <button onclick="switchAdminSubTab('employees')" id="admin-sub-employees" class="px-4 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    จัดการรายชื่อพนักงาน
+                </button>
+                <button onclick="switchAdminSubTab('gsheet')" id="admin-sub-gsheet" class="px-4 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                    <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i>
+                    เชื่อมต่อ Google Sheet
+                </button>
+            </div>
+
+            <!-- Sub-tab 1: Monthly Schedule -->
+            <div id="admin-content-schedule" class="glass-card rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
+                                <th class="py-3 px-3 w-28">เดือน</th>
+                                <th class="py-3 px-3">ชื่อธีมประจำเดือน</th>
+                                <th class="py-3 px-3 w-52">รูปแบบเกมส์ (Game Type)</th>
+                                <th class="py-3 px-3 w-40 text-center">สถานะ (Status)</th>
+                                <th class="py-3 px-3 w-28 text-center">จำนวนข้อ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminScheduleBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sub-tab 2: Question Manager -->
+            <div id="admin-content-questions" class="hidden glass-card rounded-3xl p-6 shadow-sm border border-slate-200 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <label class="text-sm font-bold text-slate-700 whitespace-nowrap">เลือกเดือน:</label>
+                        <select id="adminMonthSelect" onchange="renderAdminQuestions()" class="flex-1 sm:w-80 px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none focus:border-indigo-500"></select>
+                    </div>
+                    <span id="adminSelectedMonthBadge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+                </div>
+                <div id="adminQuestionFormContainer" class="bg-slate-50 p-5 rounded-2xl border border-slate-200"></div>
+                <div id="adminQuestionsList" class="space-y-3"></div>
+            </div>
+
+            <!-- Sub-tab: Rules & Prizes Editor -->
+            <div id="admin-content-rules" class="hidden space-y-6">
+                <div class="glass-card rounded-3xl p-6 shadow-sm border border-slate-200 space-y-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-1">
+                            <i data-lucide="file-edit" class="w-5 h-5 text-indigo-600"></i>
+                            แก้ไขกติกาการให้คะแนนและรางวัลใหญ่
+                        </h3>
+                        <p class="text-sm text-slate-500">การแก้ไขจะแสดงผลในแท็บ "กติกาและรางวัล" ของฝั่งผู้เล่นทันทีหลังกดบันทึก</p>
+                    </div>
+                    <form onsubmit="saveAdminRules(event)" class="space-y-6">
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-slate-700 text-sm uppercase tracking-wider">เกณฑ์การคิดคะแนนรายเดือน</h4>
+                            <div id="adminRulesScoringInputs" class="space-y-3"></div>
+                        </div>
+                        <div class="space-y-3 pt-4 border-t border-slate-100">
+                            <h4 class="font-bold text-slate-700 text-sm uppercase tracking-wider">รางวัลใหญ่ประจำปี (Grand Prizes)</h4>
+                            <div id="adminRulesPrizesInputs" class="space-y-3"></div>
+                        </div>
+                        <div class="flex justify-end gap-3 pt-2">
+                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md flex items-center gap-2">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                บันทึกกติกาและรางวัล
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sub-tab 3: Employee Management -->
+            <div id="admin-content-employees" class="hidden space-y-6">
+                <div class="glass-card rounded-3xl p-6 shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="user-plus" class="w-5 h-5 text-indigo-600"></i>
+                        เพิ่ม / แก้ไขรายชื่อพนักงาน
+                    </h3>
+                    <form onsubmit="addAdminEmployee(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <input type="text" id="adminNewEmpId" required placeholder="รหัสพนักงาน (เช่น EMP501)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm uppercase font-bold">
+                        <input type="text" id="adminNewEmpName" required placeholder="ชื่อ - นามสกุล" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                        <input type="text" id="adminNewEmpDept" required placeholder="แผนก / ฝ่าย" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm">+ บันทึกพนักงาน</button>
+                    </form>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
+                                    <th class="py-3 px-3">รหัสพนักงาน</th>
+                                    <th class="py-3 px-3">ชื่อ - นามสกุล</th>
+                                    <th class="py-3 px-3">แผนก</th>
+                                    <th class="py-3 px-3 text-center">คะแนนรวม</th>
+                                    <th class="py-3 px-3 text-right">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminEmployeesBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-tab 4: Google Sheets Integration -->
+            <div id="admin-content-gsheet" class="hidden space-y-6">
+                <div class="glass-card rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="sheet" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">เชื่อมต่อฐานข้อมูล Google Sheets (Cloud Database)</h3>
+                            <p class="text-sm text-slate-500">วางลิงก์ Web App URL จาก Google Apps Script ของบัญชี Google ของคุณ เพื่อซิงค์คะแนนและรายชื่อพนักงานแบบเรียลไทม์</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                        <label class="block text-xs font-bold text-slate-600 uppercase">Google Apps Script Web App URL</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="url" id="gsheetUrlInput" placeholder="https://script.google.com/macros/s/XXXX/exec" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-emerald-500">
+                            <button onclick="saveGSheetUrl()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm whitespace-nowrap">บันทึก URL</button>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-2">
+                            <button onclick="syncToGoogleSheet()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5">
+                                <i data-lucide="upload-cloud" class="w-4 h-4"></i> ส่งข้อมูลขึ้น Google Sheet ทันที
+                            </button>
+                            <button onclick="syncFromGoogleSheet()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs flex items-center gap-1.5">
+                                <i data-lucide="download-cloud" class="w-4 h-4"></i> ดึงข้อมูลล่าสุดจาก Google Sheet
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ACTIVE GAME ARENA ==================== -->
+        <section id="view-game" class="hidden animate-fade-in max-w-3xl mx-auto space-y-6">
+            <div class="flex items-center justify-between bg-white px-5 py-3.5 rounded-2xl shadow-sm border border-slate-200">
+                <button onclick="exitGame()" class="flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-rose-600 transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    ออกจากการแข่งขัน
+                </button>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-1.5 text-amber-600 font-bold text-sm bg-amber-50 px-3 py-1 rounded-xl border border-amber-200">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                        <span id="gameTimerText">15s</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-indigo-700 font-bold text-sm bg-indigo-50 px-3 py-1 rounded-xl border border-indigo-200">
+                        <i data-lucide="star" class="w-4 h-4 fill-indigo-500 text-indigo-500"></i>
+                        <span id="gameLiveScore">0</span>
+                    </div>
+                </div>
+            </div>
+            <div id="gameArena" class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200">
+                <!-- Game content dynamically rendered via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODAL: EMPLOYEE LOGIN GATE ==================== -->
+    <div id="loginGateModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-md p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 animate-slide-up">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 mb-4">
+                    <i data-lucide="trophy" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-800">เข้าสู่ระบบแข่งขัน</h2>
+                <p class="text-sm text-slate-500 mt-1">Annual Knowledge Tournament 2027</p>
+            </div>
+            <form onsubmit="handleEmployeeLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">รหัสพนักงาน (Employee ID) <span class="text-rose-500">*</span></label>
+                    <input type="text" id="loginEmpId" required maxlength="20" placeholder="เช่น 620005" onkeydown="if(event.key==='Enter'){event.preventDefault();handleEmployeeLogin(event);}" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none uppercase font-bold text-slate-800">
+                    <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-500 mt-1.5">ไม่พบรหัสพนักงานนี้ในระบบ กรุณาติดต่อทีมงาน (Admin)</p>
+                </div>
+                <button type="button" onclick="handleEmployeeLogin(event)" class="w-full py-3.5 mt-2 rounded-2xl font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-5 h-5"></i>
+                    เข้าสู่สนามแข่งขัน
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADMIN PASSWORD ==================== -->
+    <div id="adminAuthModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl border border-slate-100 animate-slide-up">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i>
+                    ยืนยันตัวตนทีมงาน (Admin)
+                </h3>
+                <button onclick="closeAdminAuthModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="verifyAdminPassword(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">กรอกรหัสผ่านสำหรับทีมงาน</label>
+                    <input type="password" id="adminPasswordInput" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none font-bold text-slate-800">
+                </div>
+                <p id="adminAuthError" class="hidden text-xs font-bold text-rose-500">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeAdminAuthModal()" class="flex-1 py-2.5 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md">เข้าสู่ระบบ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: EDIT PROFILE ==================== -->
+    <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fade-in">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 animate-slide-up">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="user-cog" class="w-5 h-5 text-indigo-600"></i>
+                    แก้ไขข้อมูลผู้เล่น
+                </h3>
+                <button onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">ชื่อที่ใช้แสดงในการแข่งขัน</label>
+                    <input type="text" id="inputPlayerName" maxlength="25" placeholder="เช่น สมชาย ใจดี" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-slate-800 font-medium">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">แผนก / ทีม</label>
+                    <select id="inputPlayerDept" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-slate-800 font-medium bg-white">
+                        <option value="IT & Digital">IT & Digital</option>
+                        <option value="Human Resources">Human Resources</option>
+                        <option value="Marketing & Sales">Marketing & Sales</option>
+                        <option value="Operations & Safety">Operations & Safety</option>
+                        <option value="Finance & Accounting">Finance & Accounting</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button onclick="closeProfileModal()" class="flex-1 py-2.5 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+                    ยกเลิก
+                </button>
+                <button onclick="saveProfile()" class="flex-1 py-2.5 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-500/20 transition-all">
+                    บันทึกข้อมูล
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: END OF GAME SUMMARY ==================== -->
+    <div id="summaryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 text-center animate-slide-up relative overflow-hidden">
+            <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-amber-500/30 mb-4">
+                <i data-lucide="trophy" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-2xl font-extrabold text-slate-800" id="summaryTitle">ยอดเยี่ยมมาก!</h3>
+            <p class="text-sm text-slate-500 mt-1" id="summaryGameName">คุณทำภารกิจ Speed Quiz สำเร็จแล้ว</p>
+
+            <!-- Score Breakdown -->
+            <div class="bg-slate-50 rounded-2xl p-4 my-6 border border-slate-100 space-y-2.5 text-sm">
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">คะแนนที่ทำได้รอบนี้</span>
+                    <span class="font-bold text-slate-800" id="summaryEarned">0 แต้ม</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">ตอบถูก / จับคู่ถูก</span>
+                    <span class="font-bold text-emerald-600" id="summaryCorrect">0/0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">โบนัสความเร็ว / Combo</span>
+                    <span class="font-bold text-amber-600" id="summaryBonus">+0 แต้ม</span>
+                </div>
+                <div class="border-t border-slate-200 pt-2.5 flex justify-between items-center text-base">
+                    <span class="font-bold text-slate-700">คะแนนรวมทั้งปีล่าสุด</span>
+                    <span class="font-extrabold text-indigo-600" id="summaryTotal">0 แต้ม</span>
+                </div>
+            </div>
+
+            <div id="newRecordBadge" class="hidden mb-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                ทำลายสถิติเดิมของคุณในเดือนนี้!
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="closeSummaryAndGo('leaderboard')" class="flex-1 py-3 rounded-xl font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    ดูตารางคะแนน
+                </button>
+                <button onclick="closeSummaryAndGo('hub')" class="flex-1 py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-500/20 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    กลับหน้าหลัก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2 animate-slide-up">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMsg">บันทึกสำเร็จ</span>
+    </div>
+
+    <script>
+        // ==================== 1. STATE & DATA ====================
+        const STORAGE_KEY_CURRENT_EMP = 'akt_2027_current_emp_id';
+        const STORAGE_KEY_EMPLOYEES = 'akt_2027_employees_db_v2';
+        const STORAGE_KEY_CONFIG = 'akt_2027_tournament_config_v2';
+        const STORAGE_KEY_RULES = 'akt_2027_rules_v1';
+        const STORAGE_KEY_GSHEET_URL = 'akt_2027_gsheet_url';
+
+        const GAME_TYPES_META = {
+            speed_quiz: { label: 'Speed Quiz', subtitle: 'ตอบไวได้แต้มเยอะ', icon: 'zap', color: 'from-blue-600 to-indigo-600', textAccent: 'text-indigo-600' },
+            true_false: { label: 'True or False Blitz', subtitle: 'ใช่หรือไม่ใช่ (Combo)', icon: 'check-circle-2', color: 'from-emerald-500 to-teal-600', textAccent: 'text-emerald-600' },
+            matching: { label: 'Matching Game', subtitle: 'จับคู่คำศัพท์', icon: 'puzzle', color: 'from-purple-600 to-pink-600', textAccent: 'text-purple-600' }
+        };
+
+        const MOCK_COMPETITORS = [
+            { id: '610012', name: 'กิตติศักดิ์ วงศ์สุวรรณ', dept: 'IT & Digital', scores: { m1: 120, m2: 95, m3: 140 }, streak: 50 },
+            { id: '610045', name: 'ปณิดา เจริญสุข', dept: 'Human Resources', scores: { m1: 110, m2: 88, m3: 125 }, streak: 50 },
+            { id: '610089', name: 'ธนพล รัตนโชติ', dept: 'Operations & Safety', scores: { m1: 95, m2: 90, m3: 0 }, streak: 0 }
+        ];
+
+        const DEFAULT_RULES_DATA = {
+            scoring: [
+                { badge: 'M1', color: 'bg-blue-100 text-blue-600', title: 'Speed Quiz (ตอบไวได้แต้มเยอะ)', desc: 'ข้อละ 20 คะแนน + โบนัสความเร็ว (สูงสุด 10 คะแนนต่อข้อ) จากเวลาที่เหลือในแต่ละข้อ' },
+                { badge: 'M2', color: 'bg-emerald-100 text-emerald-600', title: 'True or False Blitz (ใช่หรือไม่ใช่)', desc: 'ข้อละ 15 คะแนน ตอบถูกต่อเนื่องรับโบนัส Combo พิเศษ (สูงสุด +8 แต้มต่อข้อ)' },
+                { badge: 'M3', color: 'bg-purple-100 text-purple-600', title: 'Matching Game (จับคู่คำศัพท์)', desc: 'คู่ละ 25 คะแนน + โบนัสเวลาที่เหลือเมื่อจับคู่ครบทุกข้อ (สูงสุด +50 แต้ม)' }
+            ],
+            prizes: [
+                { icon: '🥇', bg: 'bg-gradient-to-r from-amber-50 to-orange-50 border-amber-200', title: 'ชนะเลิศอันดับ 1', desc: 'คะแนนรวมสูงสุดตลอดทั้งปี', reward: '10,000 บาท + ถ้วยรางวัล', textColor: 'text-amber-700' },
+                { icon: '🥈', bg: 'bg-slate-50 border-slate-200', title: 'รองชนะเลิศอันดับ 1', desc: 'คะแนนรวมอันดับ 2', reward: '5,000 บาท', textColor: 'text-slate-700' },
+                { icon: '🥉', bg: 'bg-orange-50/50 border-orange-200', title: 'รองชนะเลิศอันดับ 2', desc: 'คะแนนรวมอันดับ 3', reward: '3,000 บาท', textColor: 'text-orange-700' }
+            ]
+        };
+
+        const DEFAULT_TOURNAMENT_CONFIG = [
+            {
+                id: 'm1', month: 'เดือนที่ 1', title: 'ความปลอดภัยและหลัก 5ส', type: 'speed_quiz', status: 'open',
+                desc: 'ตอบคำถามความรู้พื้นฐาน ยิ่งตอบเร็วยิ่งได้โบนัสความเร็วเพิ่ม!',
+                questions: [
+                    { id: 'q1', q: 'ข้อใดคือความหมายของหลัก "ส" ตัวแรกในกิจกรรม 5ส (Seiri)?', options: ['สะสาง (แยกของจำเป็น/ไม่จำเป็น)', 'สะดวก (จัดวางให้หยิบง่าย)', 'สะอาด (ปัดกวาดเช็ดถู)', 'สุขลักษณะ (รักษาความสะอาด)'], answer: 0 },
+                    { id: 'q2', q: 'หากได้รับอีเมลที่น่าสงสัยแนบลิงก์ให้กรอกรหัสผ่าน (Phishing) ควรปฏิบัติอย่างไร?', options: ['กดลิงก์เพื่อตรวจสอบว่าเป็นของจริงไหม', 'ส่งต่อให้เพื่อนร่วมงานช่วยดู', 'ไม่คลิกลิงก์และแจ้งฝ่าย IT ทันที', 'ตอบกลับเพื่อถามผู้ส่ง'], answer: 2 },
+                    { id: 'q3', q: 'ทางลัดคีย์บอร์ด (Shortcut) ใดใช้สำหรับ "ย้อนกลับการกระทำล่าสุด (Undo)" ใน Windows?', options: ['Ctrl + C', 'Ctrl + Z', 'Ctrl + Y', 'Ctrl + A'], answer: 1 },
+                    { id: 'q4', q: 'ถังดับเพลิงชนิดใดที่นิยมใช้สำหรับดับไฟที่เกิดจาก "อุปกรณ์ไฟฟ้า"?', options: ['ชนิดน้ำธรรมดา', 'ชนิดโฟม', 'ชนิดก๊าซคาร์บอนไดออกไซด์ (CO2)', 'ถังทรายเปียก'], answer: 2 },
+                    { id: 'q5', q: 'แนวคิด PDCA ในการทำงานย่อมาจากข้อใด?', options: ['Plan - Do - Check - Act', 'Prepare - Do - Control - Adjust', 'Plan - Develop - Check - Apply', 'Process - Data - Cost - Action'], answer: 0 }
+                ]
+            },
+            {
+                id: 'm2', month: 'เดือนที่ 2', title: 'Cybersecurity & Digital Mindset', type: 'true_false', status: 'open',
+                desc: 'เกมส์ "ใช่ หรือ ไม่ใช่" รัวๆ ตอบถูกต่อเนื่องรับตัวคูณ Combo พิเศษ',
+                questions: [
+                    { id: 'tf1', q: 'การตั้งรหัสผ่านที่ดีควรใช้ข้อมูลส่วนตัว เช่น วันเกิด หรือเบอร์โทรศัพท์ เพื่อให้จำง่าย', answer: false },
+                    { id: 'tf2', q: 'การจัดระเบียบหน้าจอคอมพิวเตอร์และลบไฟล์ขยะ ช่วยให้ทำงานได้เร็วขึ้นและปลอดภัย', answer: true },
+                    { id: 'tf3', q: 'หลัก "สะดวก" (Seiton) ใน 5ส คือการทำให้ของทุกชิ้นหาเจอได้ภายในเวลาอันสั้น', answer: true },
+                    { id: 'tf4', q: 'เราสามารถเสียบแฟลชไดรฟ์ (USB) ที่เก็บได้จากพื้นเข้าคอมพิวเตอร์บริษัทเพื่อหาเจ้าของได้', answer: false },
+                    { id: 'tf5', q: 'การใช้กฎ 20-20-20 ช่วยลดอาการล้าสายตาจากการจ้องหน้าจอได้', answer: true },
+                    { id: 'tf6', q: 'ปุ่มลัด Ctrl + S ใช้สำหรับการบันทึกไฟล์งาน (Save)', answer: true }
+                ]
+            },
+            {
+                id: 'm3', month: 'เดือนที่ 3', title: 'จับคู่คำศัพท์องค์กรยุคใหม่', type: 'matching', status: 'open',
+                desc: 'คลิกจับคู่คำศัพท์ด้าน IT, การทำงาน และหลัก 5ส ให้ถูกต้องและรวดเร็วที่สุด',
+                questions: [
+                    { id: 'mt1', term: 'Phishing', def: 'การหลอกลวงทางอีเมลเพื่อขโมยข้อมูล' },
+                    { id: 'mt2', term: 'สะสาง (Seiri)', def: 'แยกของที่จำเป็นออกจากของที่ไม่จำเป็น' },
+                    { id: 'mt3', term: 'Cloud Storage', def: 'พื้นที่จัดเก็บข้อมูลบนอินเทอร์เน็ต' },
+                    { id: 'mt4', term: 'KPI', def: 'ตัวชี้วัดความสำเร็จของผลงาน' }
+                ]
+            },
+            {
+                id: 'm4', month: 'เดือนที่ 4', title: 'วัฒนธรรมองค์กร & Teamwork', type: 'speed_quiz', status: 'closed',
+                desc: 'รอบการแข่งขันประจำเดือนที่ 4 (รอทีมงานเปิดใช้งาน)',
+                questions: []
+            },
+            {
+                id: 'm5', month: 'เดือนที่ 5', title: 'Safety First Challenge', type: 'true_false', status: 'closed',
+                desc: 'รอบการแข่งขันประจำเดือนที่ 5 (รอทีมงานเปิดใช้งาน)',
+                questions: []
+            },
+            {
+                id: 'm6', month: 'เดือนที่ 6', title: 'Mid-Year Review Matching', type: 'matching', status: 'closed',
+                desc: 'รอบการแข่งขันประจำเดือนที่ 6 (รอทีมงานเปิดใช้งาน)',
+                questions: []
+            }
+        ];
+
+        let tournamentConfig = loadConfig();
+        let rulesData = loadRulesData();
+        let employeesDB = loadEmployeesDB();
+        // เพิ่มรายชื่อทดสอบระบบอัตโนมัติ (620005 - นภสร ทีสกุล - ISSM)
+        if (!employeesDB['620005']) {
+            employeesDB['620005'] = { id: '620005', name: 'นภสร ทีสกุล', dept: 'ISSM', scores: {} };
+            saveEmployeesDB();
+        }
+        let currentEmpId = localStorage.getItem(STORAGE_KEY_CURRENT_EMP) || null;
+        let player = getActivePlayer();
+        let isAdminAuthenticated = false;
+        let activeTimer = null;
+        let currentGameState = {};
+
+        // ==================== 2. STORAGE & AUTH HELPERS ====================
+        function loadConfig() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_CONFIG);
+                if (saved) return JSON.parse(saved);
+            } catch (e) { console.error(e); }
+            return JSON.parse(JSON.stringify(DEFAULT_TOURNAMENT_CONFIG));
+        }
+
+        function saveConfig() {
+            localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(tournamentConfig));
+        }
+
+        function loadEmployeesDB() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_EMPLOYEES);
+                if (saved) return JSON.parse(saved);
+            } catch (e) { console.error(e); }
+            return {};
+        }
+
+        function saveEmployeesDB() {
+            localStorage.setItem(STORAGE_KEY_EMPLOYEES, JSON.stringify(employeesDB));
+        }
+
+        function loadRulesData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_RULES);
+                if (saved) return JSON.parse(saved);
+            } catch (e) { console.error(e); }
+            return JSON.parse(JSON.stringify(DEFAULT_RULES_DATA));
+        }
+
+        function saveRulesData() {
+            localStorage.setItem(STORAGE_KEY_RULES, JSON.stringify(rulesData));
+        }
+
+        function renderRulesView() {
+            const scCon = document.getElementById('rulesScoringContainer');
+            const prCon = document.getElementById('rulesPrizesContainer');
+            if (scCon) {
+                scCon.innerHTML = rulesData.scoring.map(item => `
+                    <div class="flex gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="w-10 h-10 rounded-xl ${item.color} flex items-center justify-center shrink-0 font-bold">${item.badge}</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">${item.title}</h4>
+                            <p class="text-sm text-slate-600 mt-0.5">${item.desc}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            if (prCon) {
+                prCon.innerHTML = rulesData.prizes.map(item => `
+                    <div class="flex items-center justify-between p-4 rounded-2xl ${item.bg} border">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${item.icon}</span>
+                            <div>
+                                <div class="font-bold text-slate-800">${item.title}</div>
+                                <div class="text-xs text-slate-600">${item.desc}</div>
+                            </div>
+                        </div>
+                        <span class="font-extrabold ${item.textColor}">${item.reward}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function getActivePlayer() {
+            if (currentEmpId && employeesDB[currentEmpId]) {
+                return employeesDB[currentEmpId];
+            }
+            return { id: 'GUEST', name: 'ผู้เล่นใหม่', dept: 'IT & Digital', scores: {} };
+        }
+
+        function savePlayerData() {
+            if (currentEmpId && player && currentEmpId !== 'GUEST') {
+                employeesDB[currentEmpId] = player;
+                saveEmployeesDB();
+            }
+        }
+
+        function handleEmployeeLogin(e) {
+            e.preventDefault();
+            const empId = document.getElementById('loginEmpId').value.trim().toUpperCase();
+            const errEl = document.getElementById('loginErrorMsg');
+            if (!empId) return;
+
+            // ตรวจสอบและมั่นใจว่ารหัสทดสอบ 620005 พร้อมใช้งานเสมอ
+            if (empId === '620005' && !employeesDB['620005']) {
+                employeesDB['620005'] = { id: '620005', name: 'นภสร ทีสกุล', dept: 'ISSM', scores: {} };
+                saveEmployeesDB();
+            }
+
+            if (!employeesDB[empId]) {
+                if (errEl) errEl.classList.remove('hidden');
+                return;
+            }
+            if (errEl) errEl.classList.add('hidden');
+
+            currentEmpId = empId;
+            player = employeesDB[empId];
+            localStorage.setItem(STORAGE_KEY_CURRENT_EMP, empId);
+            saveEmployeesDB();
+
+            document.getElementById('loginGateModal').classList.add('hidden');
+            updateHeader();
+            renderGameHub();
+            showToast(`ยินดีต้อนรับคุณ ${player.name} (${player.id})`);
+        }
+
+        function logoutEmployee() {
+            currentEmpId = null;
+            localStorage.removeItem(STORAGE_KEY_CURRENT_EMP);
+            document.getElementById('loginEmpId').value = '';
+            const errEl = document.getElementById('loginErrorMsg');
+            if (errEl) errEl.classList.add('hidden');
+            document.getElementById('loginGateModal').classList.remove('hidden');
+            switchTab('hub');
+        }
+
+        function calculateStreakBonus(scores) {
+            const playedCount = calculatePlayedCount(scores);
+            return playedCount >= 3 ? 50 : 0;
+        }
+
+        function calculatePlayedCount(scores) {
+            if (!scores) return 0;
+            return Object.values(scores).filter(v => v > 0).length;
+        }
+
+        function calculateTotal(scores, streak) {
+            if (!scores) return streak;
+            const sum = Object.values(scores).reduce((acc, val) => acc + (Number(val) || 0), 0);
+            return sum + streak;
+        }
+
+        function getLeaderboardData() {
+            const pStreak = calculateStreakBonus(player.scores);
+            const list = MOCK_COMPETITORS.map(c => ({
+                ...c,
+                isCurrentUser: c.id === currentEmpId,
+                total: calculateTotal(c.scores, c.streak)
+            }));
+
+            // Add all real registered employees from localStorage
+            Object.values(employeesDB).forEach(emp => {
+                if (!list.find(x => x.id === emp.id)) {
+                    const st = calculateStreakBonus(emp.scores);
+                    list.push({
+                        id: emp.id,
+                        name: emp.name,
+                        dept: emp.dept,
+                        scores: emp.scores || {},
+                        streak: st,
+                        isCurrentUser: emp.id === currentEmpId,
+                        total: calculateTotal(emp.scores, st)
+                    });
+                }
+            });
+
+            return list.sort((a, b) => b.total - a.total);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2800);
+        }
+
+        // ==================== 3. UI RENDERING ====================
+        function updateHeader() {
+            const streakCount = calculatePlayedCount(player.scores);
+            const streakBonus = calculateStreakBonus(player.scores);
+            const total = calculateTotal(player.scores, streakBonus);
+
+            document.getElementById('headerPlayerName').innerText = `${player.name}`;
+            document.getElementById('headerPlayerDept').innerText = `${player.id} • ${player.dept}`;
+            document.getElementById('headerAvatar').innerText = player.name.charAt(0).toUpperCase();
+            document.getElementById('headerStreak').innerText = `${streakCount}/3`;
+            document.getElementById('headerTotalPoints').innerText = total.toLocaleString();
+
+            const lb = getLeaderboardData();
+            const myRank = lb.findIndex(item => item.isCurrentUser) + 1;
+            const rankBadge = document.getElementById('hubRankBadge');
+            if (rankBadge) rankBadge.innerText = myRank > 0 ? `#${myRank}` : '#-';
+            const playedBadge = document.getElementById('hubPlayedCount');
+            const openCount = tournamentConfig.filter(m => m.status === 'open').length;
+            if (playedBadge) playedBadge.innerText = `${streakCount}/${openCount}`;
+        }
+
+        function renderGameHub() {
+            const container = document.getElementById('gameCardsContainer');
+            container.innerHTML = tournamentConfig.map(m => {
+                const isOpen = m.status === 'open';
+                const meta = GAME_TYPES_META[m.type] || GAME_TYPES_META['speed_quiz'];
+                const bestScore = (player.scores && player.scores[m.id]) ? player.scores[m.id] : 0;
+                const played = bestScore > 0;
+                const qCount = m.questions ? m.questions.length : 0;
+                const canPlay = isOpen && qCount > 0;
+
+                return `
+                    <div class="glass-card rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between ${canPlay ? 'game-card-hover' : 'opacity-75 grayscale-[25%]'}">
+                        <div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${isOpen ? meta.color : 'from-slate-400 to-slate-500'} text-white flex items-center justify-center shadow-md">
+                                    <i data-lucide="${meta.icon}" class="w-6 h-6"></i>
+                                </div>
+                                ${isOpen 
+                                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> เปิดให้เล่น (${qCount} ข้อ)
+                                       </span>`
+                                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-xs font-bold">
+                                        <i data-lucide="lock" class="w-3 h-3"></i> ปิด / เร็วๆ นี้
+                                       </span>`
+                                }
+                            </div>
+                            <div class="text-xs font-bold ${isOpen ? meta.textAccent : 'text-slate-500'} mb-1">${m.month} • ${meta.label}</div>
+                            <h4 class="text-xl font-extrabold text-slate-800">${m.title}</h4>
+                            <p class="text-xs font-semibold text-slate-500 mb-2">${meta.subtitle}</p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-5">${m.desc || 'ร่วมสนุกเพื่อสะสมคะแนนประจำเดือน'}</p>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100">
+                            <div class="flex justify-between items-center text-xs mb-3">
+                                <span class="text-slate-500">สถิติสูงสุดของคุณ</span>
+                                <span class="font-bold ${played ? 'text-indigo-600' : 'text-slate-400'}">
+                                    ${isOpen ? (played ? `${bestScore} แต้ม` : 'ยังไม่เคยเล่น') : '-'}
+                                </span>
+                            </div>
+                            ${canPlay
+                                ? `<button onclick="startGame('${m.id}')" class="w-full py-3 rounded-2xl font-bold text-white bg-gradient-to-r ${meta.color} hover:opacity-95 shadow-md transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
+                                    <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+                                    ${played ? 'เล่นซ้ำเพื่อทำลายสถิติ' : 'เริ่มเล่น (Play)'}
+                                   </button>`
+                                : `<button disabled class="w-full py-3 rounded-2xl font-bold text-slate-400 bg-slate-100 cursor-not-allowed flex items-center justify-center gap-2">
+                                    <i data-lucide="clock" class="w-4 h-4"></i>
+                                    ${isOpen && qCount === 0 ? 'ยังไม่มีคำถามในระบบ' : 'ยังไม่เปิดให้เล่น'}
+                                   </button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderLeaderboard() {
+            const lb = getLeaderboardData();
+            const podium = document.getElementById('podiumContainer');
+            const top3 = lb.slice(0, 3);
+
+            // Reorder for visual podium: 2nd, 1st, 3rd on desktop
+            const podiumOrder = [top3[1], top3[0], top3[2]].filter(Boolean);
+            podium.innerHTML = podiumOrder.map(p => {
+                const rank = lb.findIndex(x => x.id === p.id) + 1;
+                const styles = {
+                    1: { bg: 'from-amber-50 to-amber-100/50 border-amber-300 md:-mt-4', badge: 'bg-amber-400 text-amber-950', icon: 'crown', iconColor: 'text-amber-500' },
+                    2: { bg: 'from-slate-50 to-slate-100 border-slate-300', badge: 'bg-slate-300 text-slate-800', icon: 'medal', iconColor: 'text-slate-500' },
+                    3: { bg: 'from-orange-50 to-orange-100/50 border-orange-200', badge: 'bg-orange-300 text-orange-950', icon: 'award', iconColor: 'text-orange-600' }
+                }[rank];
+
+                return `
+                    <div class="rounded-3xl bg-gradient-to-b ${styles.bg} border-2 p-5 text-center shadow-sm relative ${p.isCurrentUser ? 'ring-2 ring-indigo-500' : ''}">
+                        <span class="absolute top-3 left-3 text-xs font-extrabold px-2.5 py-0.5 rounded-full ${styles.badge}">อันดับ ${rank}</span>
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-white shadow-sm flex items-center justify-center mb-2 ${styles.iconColor}">
+                            <i data-lucide="${styles.icon}" class="w-7 h-7"></i>
+                        </div>
+                        <div class="font-bold text-slate-800 truncate">${p.name} ${p.isCurrentUser ? '(คุณ)' : ''}</div>
+                        <div class="text-xs text-slate-500 mb-2 truncate">${p.dept}</div>
+                        <div class="text-2xl font-extrabold text-indigo-700">${p.total.toLocaleString()} <span class="text-xs font-semibold text-slate-500">แต้ม</span></div>
+                    </div>
+                `;
+            }).join('');
+
+            const tbody = document.getElementById('leaderboardTableBody');
+            tbody.innerHTML = lb.map((p, idx) => {
+                const rank = idx + 1;
+                let rankBadge = `<span class="font-bold text-slate-500">#${rank}</span>`;
+                if (rank === 1) rankBadge = `<div class="w-8 h-8 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-extrabold"><i data-lucide="crown" class="w-4 h-4"></i></div>`;
+                if (rank === 2) rankBadge = `<div class="w-8 h-8 mx-auto rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-extrabold"><i data-lucide="medal" class="w-4 h-4"></i></div>`;
+                if (rank === 3) rankBadge = `<div class="w-8 h-8 mx-auto rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-extrabold"><i data-lucide="award" class="w-4 h-4"></i></div>`;
+
+                return `
+                    <tr class="transition-colors ${p.isCurrentUser ? 'bg-indigo-50/70 hover:bg-indigo-50 font-semibold' : 'hover:bg-slate-50'}">
+                        <td class="py-4 px-4 sm:px-6 text-center">${rankBadge}</td>
+                        <td class="py-4 px-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl ${p.isCurrentUser ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'} font-bold text-xs flex items-center justify-center shrink-0">
+                                    ${p.name.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <div class="text-slate-800 font-bold flex items-center gap-1.5">
+                                        ${p.name}
+                                        <span class="text-[10px] font-semibold text-slate-400">(${p.id})</span>
+                                        ${p.isCurrentUser ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-600 text-white">คุณ</span>' : ''}
+                                    </div>
+                                    <div class="text-xs text-slate-400 sm:hidden">${p.dept}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 text-slate-500 hidden sm:table-cell">${p.dept}</td>
+                        <td class="py-4 px-3 text-center text-slate-700">${(p.scores && p.scores.m1) > 0 ? p.scores.m1 : '-'}</td>
+                        <td class="py-4 px-3 text-center text-slate-700">${(p.scores && p.scores.m2) > 0 ? p.scores.m2 : '-'}</td>
+                        <td class="py-4 px-3 text-center text-slate-700">${(p.scores && p.scores.m3) > 0 ? p.scores.m3 : '-'}</td>
+                        <td class="py-4 px-3 text-center">
+                            ${p.streak > 0 
+                                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">+${p.streak}</span>`
+                                : `<span class="text-slate-300">-</span>`
+                            }
+                        </td>
+                        <td class="py-4 px-4 sm:px-6 text-right font-extrabold text-indigo-700 text-base">${p.total.toLocaleString()}</td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==================== 4. NAVIGATION & ADMIN ====================
+        function switchTab(tabId) {
+            clearInterval(activeTimer);
+            ['hub', 'leaderboard', 'rules', 'admin', 'game'].forEach(id => {
+                const el = document.getElementById(`view-${id}`);
+                if (el) el.classList.add('hidden');
+            });
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'text-indigo-600', 'bg-indigo-50/50');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-indigo-600', 'text-indigo-600', 'bg-indigo-50/50');
+                activeBtn.classList.remove('border-transparent', 'text-slate-500');
+            }
+
+            if (tabId === 'hub') renderGameHub();
+            if (tabId === 'leaderboard') renderLeaderboard();
+            if (tabId === 'rules') renderRulesView();
+            if (tabId === 'admin') renderAdminSchedule();
+            updateHeader();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openAdminTab() {
+            if (isAdminAuthenticated) {
+                switchTab('admin');
+            } else {
+                document.getElementById('adminPasswordInput').value = '';
+                document.getElementById('adminAuthError').classList.add('hidden');
+                document.getElementById('adminAuthModal').classList.remove('hidden');
+            }
+        }
+
+        function closeAdminAuthModal() {
+            document.getElementById('adminAuthModal').classList.add('hidden');
+        }
+
+        function verifyAdminPassword(e) {
+            e.preventDefault();
+            const pw = document.getElementById('adminPasswordInput').value;
+            if (pw === '5SPR2027') {
+                isAdminAuthenticated = true;
+                closeAdminAuthModal();
+                switchTab('admin');
+                showToast('เข้าสู่ระบบทีมงาน (Admin) สำเร็จ');
+            } else {
+                document.getElementById('adminAuthError').classList.remove('hidden');
+            }
+        }
+
+        function lockAdmin() {
+            isAdminAuthenticated = false;
+            switchTab('hub');
+            showToast('ล็อกหน้า Admin เรียบร้อยแล้ว');
+        }
+
+        function switchAdminSubTab(sub) {
+            const tabs = ['schedule', 'questions', 'rules', 'employees', 'gsheet'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`admin-sub-${t}`);
+                const con = document.getElementById(`admin-content-${t}`);
+                if (!btn || !con) return;
+                if (t === sub) {
+                    btn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+                    btn.classList.remove('text-slate-600');
+                    con.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+                    btn.classList.add('text-slate-600');
+                    con.classList.add('hidden');
+                }
+            });
+
+            if (sub === 'schedule') renderAdminSchedule();
+            if (sub === 'questions') { populateAdminMonthSelect(); renderAdminQuestions(); }
+            if (sub === 'rules') renderAdminRulesEditor();
+            if (sub === 'employees') renderAdminEmployees();
+            if (sub === 'gsheet') {
+                document.getElementById('gsheetUrlInput').value = localStorage.getItem(STORAGE_KEY_GSHEET_URL) || '';
+            }
+            lucide.createIcons();
+        }
+
+        function renderAdminRulesEditor() {
+            const scInputs = document.getElementById('adminRulesScoringInputs');
+            const prInputs = document.getElementById('adminRulesPrizesInputs');
+            scInputs.innerHTML = rulesData.scoring.map((item, i) => `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 items-center">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">ป้ายกำกับ</label>
+                        <input type="text" id="rule-sc-badge-${i}" value="${item.badge}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-center">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">หัวข้อเกณฑ์คะแนน</label>
+                        <input type="text" id="rule-sc-title-${i}" value="${item.title}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+                    </div>
+                    <div class="sm:col-span-6">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">รายละเอียด</label>
+                        <input type="text" id="rule-sc-desc-${i}" value="${item.desc}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                    </div>
+                </div>
+            `).join('');
+
+            prInputs.innerHTML = rulesData.prizes.map((item, i) => `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 items-center">
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">ชื่อรางวัล</label>
+                        <input type="text" id="rule-pr-title-${i}" value="${item.title}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+                    </div>
+                    <div class="sm:col-span-5">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">เงื่อนไข</label>
+                        <input type="text" id="rule-pr-desc-${i}" value="${item.desc}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">ของรางวัล</label>
+                        <input type="text" id="rule-pr-reward-${i}" value="${item.reward}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-indigo-700">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveAdminRules(e) {
+            e.preventDefault();
+            rulesData.scoring.forEach((item, i) => {
+                item.badge = document.getElementById(`rule-sc-badge-${i}`).value.trim();
+                item.title = document.getElementById(`rule-sc-title-${i}`).value.trim();
+                item.desc = document.getElementById(`rule-sc-desc-${i}`).value.trim();
+            });
+            rulesData.prizes.forEach((item, i) => {
+                item.title = document.getElementById(`rule-pr-title-${i}`).value.trim();
+                item.desc = document.getElementById(`rule-pr-desc-${i}`).value.trim();
+                item.reward = document.getElementById(`rule-pr-reward-${i}`).value.trim();
+            });
+            saveRulesData();
+            renderRulesView();
+            showToast('บันทึกกติกาและรางวัลเรียบร้อยแล้ว');
+        }
+
+        function renderAdminEmployees() {
+            const tbody = document.getElementById('adminEmployeesBody');
+            const list = Object.values(employeesDB);
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">ยังไม่มีรายชื่อพนักงานที่ลงทะเบียน</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(emp => {
+                const total = calculateTotal(emp.scores, calculateStreakBonus(emp.scores));
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-3 font-bold text-indigo-700">${emp.id}</td>
+                        <td class="py-3 px-3 font-medium text-slate-800">${emp.name}</td>
+                        <td class="py-3 px-3 text-slate-500">${emp.dept}</td>
+                        <td class="py-3 px-3 text-center font-bold text-slate-700">${total.toLocaleString()}</td>
+                        <td class="py-3 px-3 text-right">
+                            <button onclick="deleteAdminEmployee('${emp.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50" title="ลบพนักงาน">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function addAdminEmployee(e) {
+            e.preventDefault();
+            const id = document.getElementById('adminNewEmpId').value.trim().toUpperCase();
+            const name = document.getElementById('adminNewEmpName').value.trim();
+            const dept = document.getElementById('adminNewEmpDept').value.trim();
+            if (!id || !name) return;
+            employeesDB[id] = { id, name, dept, scores: employeesDB[id]?.scores || {} };
+            saveEmployeesDB();
+            renderAdminEmployees();
+            e.target.reset();
+            showToast(`บันทึกรายชื่อ ${name} (${id}) เรียบร้อยแล้ว`);
+        }
+
+        function deleteAdminEmployee(empId) {
+            delete employeesDB[empId];
+            saveEmployeesDB();
+            renderAdminEmployees();
+            showToast(`ลบพนักงานรหัส ${empId} แล้ว`);
+        }
+
+        function saveGSheetUrl() {
+            const url = document.getElementById('gsheetUrlInput').value.trim();
+            localStorage.setItem(STORAGE_KEY_GSHEET_URL, url);
+            showToast('บันทึก Google Sheet Web App URL เรียบร้อยแล้ว');
+        }
+
+        async function syncToGoogleSheet() {
+            const url = localStorage.getItem(STORAGE_KEY_GSHEET_URL);
+            if (!url) { showToast('กรุณาบันทึก Google Sheet Web App URL ก่อน'); return; }
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'sync', employees: employeesDB, config: tournamentConfig })
+                });
+                showToast('ส่งข้อมูลขึ้น Google Sheet สำเร็จแล้ว');
+            } catch (e) {
+                showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+            }
+        }
+
+        async function syncFromGoogleSheet() {
+            const url = localStorage.getItem(STORAGE_KEY_GSHEET_URL);
+            if (!url) { showToast('กรุณาบันทึก Google Sheet Web App URL ก่อน'); return; }
+            try {
+                const res = await fetch(`${url}?action=load`);
+                const data = await res.json();
+                if (data.employees) {
+                    employeesDB = data.employees;
+                    localStorage.setItem(STORAGE_KEY_EMPLOYEES, JSON.stringify(employeesDB));
+                }
+                if (data.config) {
+                    tournamentConfig = data.config;
+                    saveConfig();
+                }
+                updateHeader();
+                renderGameHub();
+                showToast('ดึงข้อมูลล่าสุดจาก Google Sheet สำเร็จแล้ว');
+            } catch (e) {
+                showToast('ไม่สามารถดึงข้อมูลได้ กรุณาตรวจสอบ URL');
+            }
+        }
+
+        function renderAdminSchedule() {
+            const tbody = document.getElementById('adminScheduleBody');
+            tbody.innerHTML = tournamentConfig.map((m, idx) => `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-3 px-3 font-bold text-indigo-700">${m.month}</td>
+                    <td class="py-3 px-3">
+                        <input type="text" value="${m.title}" onchange="updateMonthConfig(${idx}, 'title', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:border-indigo-500 outline-none font-medium text-slate-800">
+                    </td>
+                    <td class="py-3 px-3">
+                        <select onchange="updateMonthConfig(${idx}, 'type', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white focus:border-indigo-500 outline-none font-medium text-slate-700">
+                            <option value="speed_quiz" ${m.type === 'speed_quiz' ? 'selected' : ''}>Speed Quiz</option>
+                            <option value="true_false" ${m.type === 'true_false' ? 'selected' : ''}>True or False Blitz</option>
+                            <option value="matching" ${m.type === 'matching' ? 'selected' : ''}>Matching Game</option>
+                        </select>
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <button onclick="toggleMonthStatus(${idx})" class="px-3 py-1.5 rounded-full text-xs font-bold transition-all ${m.status === 'open' ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}">
+                            ${m.status === 'open' ? '● เปิดให้เล่น (Active)' : '○ ปิด (Locked)'}
+                        </button>
+                    </td>
+                    <td class="py-3 px-3 text-center font-bold text-slate-600">${m.questions.length} ข้อ</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateMonthConfig(idx, field, val) {
+            tournamentConfig[idx][field] = val;
+            saveConfig();
+            showToast('บันทึกการตั้งค่าเดือนเรียบร้อย');
+            renderAdminSchedule();
+        }
+
+        function toggleMonthStatus(idx) {
+            tournamentConfig[idx].status = tournamentConfig[idx].status === 'open' ? 'closed' : 'open';
+            saveConfig();
+            renderAdminSchedule();
+            showToast(`อัปเดตสถานะ ${tournamentConfig[idx].month} แล้ว`);
+        }
+
+        function populateAdminMonthSelect() {
+            const sel = document.getElementById('adminMonthSelect');
+            const currentVal = sel.value;
+            sel.innerHTML = tournamentConfig.map((m, idx) => `
+                <option value="${idx}" ${String(idx) === currentVal ? 'selected' : ''}>${m.month}: ${m.title} (${GAME_TYPES_META[m.type].label})</option>
+            `).join('');
+        }
+
+        function renderAdminQuestions() {
+            const idx = Number(document.getElementById('adminMonthSelect').value) || 0;
+            const monthObj = tournamentConfig[idx];
+            const meta = GAME_TYPES_META[monthObj.type];
+
+            document.getElementById('adminSelectedMonthBadge').innerText = `รูปแบบ: ${meta.label} • ทั้งหมด ${monthObj.questions.length} ข้อ`;
+
+            // Render Add Form
+            const formCon = document.getElementById('adminQuestionFormContainer');
+            if (monthObj.type === 'speed_quiz') {
+                formCon.innerHTML = `
+                    <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-indigo-600"></i> เพิ่มคำถามใหม่ (Speed Quiz)</h4>
+                    <form onsubmit="addAdminQuestion(event, ${idx})" class="space-y-3">
+                        <input type="text" id="newQText" required placeholder="พิมพ์คำถามที่นี่..." class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white outline-none focus:border-indigo-500">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="newOpt0" required placeholder="ตัวเลือก ก" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                            <input type="text" id="newOpt1" required placeholder="ตัวเลือก ข" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                            <input type="text" id="newOpt2" required placeholder="ตัวเลือก ค" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                            <input type="text" id="newOpt3" required placeholder="ตัวเลือก ง" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <div class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                                <span>ข้อที่ถูกต้อง:</span>
+                                <select id="newQAns" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white">
+                                    <option value="0">ตัวเลือก ก</option>
+                                    <option value="1">ตัวเลือก ข</option>
+                                    <option value="2">ตัวเลือก ค</option>
+                                    <option value="3">ตัวเลือก ง</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm">+ เพิ่มคำถาม</button>
+                        </div>
+                    </form>
+                `;
+            } else if (monthObj.type === 'true_false') {
+                formCon.innerHTML = `
+                    <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-emerald-600"></i> เพิ่มคำถามใหม่ (True / False)</h4>
+                    <form onsubmit="addAdminQuestion(event, ${idx})" class="space-y-3">
+                        <input type="text" id="newQText" required placeholder="พิมพ์ข้อความคำถาม..." class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white outline-none focus:border-emerald-500">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                                <span>คำตอบที่ถูก:</span>
+                                <select id="newQAns" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white">
+                                    <option value="true">ใช่ (True)</option>
+                                    <option value="false">ไม่ใช่ (False)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">+ เพิ่มคำถาม</button>
+                        </div>
+                    </form>
+                `;
+            } else {
+                formCon.innerHTML = `
+                    <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-purple-600"></i> เพิ่มคู่คำศัพท์ใหม่ (Matching Game)</h4>
+                    <form onsubmit="addAdminQuestion(event, ${idx})" class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="newTerm" required placeholder="คำศัพท์ (Term) เช่น KPI" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                            <input type="text" id="newDef" required placeholder="ความหมาย (Definition)" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow-sm">+ เพิ่มคู่คำศัพท์</button>
+                        </div>
+                    </form>
+                `;
+            }
+
+            // Render Existing Questions
+            const listEl = document.getElementById('adminQuestionsList');
+            if (monthObj.questions.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm border-2 border-dashed border-slate-200 rounded-2xl">ยังไม่มีคำถามในเดือนนี้ กรุณาเพิ่มคำถามด้านบน</div>`;
+            } else {
+                listEl.innerHTML = monthObj.questions.map((q, qIdx) => {
+                    let detailHtml = '';
+                    if (monthObj.type === 'speed_quiz') {
+                        detailHtml = `<div class="font-bold text-slate-800 mb-1">${qIdx + 1}. ${q.q}</div><div class="text-xs text-slate-500">เฉลย: <span class="text-emerald-600 font-bold">${q.options ? q.options[q.answer] : '-'}</span></div>`;
+                    } else if (monthObj.type === 'true_false') {
+                        detailHtml = `<div class="font-bold text-slate-800 mb-1">${qIdx + 1}. ${q.q}</div><div class="text-xs text-slate-500">เฉลย: <span class="font-bold ${q.answer ? 'text-emerald-600' : 'text-rose-600'}">${q.answer ? 'ใช่ (True)' : 'ไม่ใช่ (False)'}</span></div>`;
+                    } else {
+                        detailHtml = `<div class="font-bold text-slate-800">${qIdx + 1}. ${q.term} <span class="text-slate-400 mx-2">↔</span> <span class="font-medium text-slate-600">${q.def}</span></div>`;
+                    }
+                    return `
+                        <div class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                            <div>${detailHtml}</div>
+                            <button onclick="deleteAdminQuestion(${idx}, ${qIdx})" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 transition-colors shrink-0" title="ลบคำถามนี้">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function addAdminQuestion(e, monthIdx) {
+            e.preventDefault();
+            const m = tournamentConfig[monthIdx];
+            const id = 'q_' + Date.now();
+            if (m.type === 'speed_quiz') {
+                m.questions.push({
+                    id,
+                    q: document.getElementById('newQText').value.trim(),
+                    options: [
+                        document.getElementById('newOpt0').value.trim(),
+                        document.getElementById('newOpt1').value.trim(),
+                        document.getElementById('newOpt2').value.trim(),
+                        document.getElementById('newOpt3').value.trim()
+                    ],
+                    answer: Number(document.getElementById('newQAns').value)
+                });
+            } else if (m.type === 'true_false') {
+                m.questions.push({
+                    id,
+                    q: document.getElementById('newQText').value.trim(),
+                    answer: document.getElementById('newQAns').value === 'true'
+                });
+            } else {
+                m.questions.push({
+                    id,
+                    term: document.getElementById('newTerm').value.trim(),
+                    def: document.getElementById('newDef').value.trim()
+                });
+            }
+            saveConfig();
+            renderAdminQuestions();
+            showToast('เพิ่มคำถามใหม่เรียบร้อยแล้ว');
+        }
+
+        function deleteAdminQuestion(monthIdx, qIdx) {
+            tournamentConfig[monthIdx].questions.splice(qIdx, 1);
+            saveConfig();
+            renderAdminQuestions();
+            showToast('ลบคำถามเรียบร้อยแล้ว');
+        }
+
+        function resetAdminDefaults() {
+            tournamentConfig = JSON.parse(JSON.stringify(DEFAULT_TOURNAMENT_CONFIG));
+            saveConfig();
+            renderAdminSchedule();
+            if (!document.getElementById('admin-content-questions').classList.contains('hidden')) {
+                populateAdminMonthSelect();
+                renderAdminQuestions();
+            }
+            showToast('รีเซ็ตข้อมูลเกมส์และคำถามเป็นค่าเริ่มต้นแล้ว');
+        }
+
+        function openProfileModal() {
+            document.getElementById('inputPlayerName').value = player.name;
+            document.getElementById('inputPlayerDept').value = player.dept;
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.add('hidden');
+        }
+
+        function saveProfile() {
+            const newName = document.getElementById('inputPlayerName').value.trim();
+            const newDept = document.getElementById('inputPlayerDept').value;
+            if (!newName) return;
+            player.name = newName;
+            player.dept = newDept;
+            savePlayerData();
+            updateHeader();
+            if (!document.getElementById('view-leaderboard').classList.contains('hidden')) {
+                renderLeaderboard();
+            }
+            closeProfileModal();
+            showToast('อัปเดตข้อมูลผู้เล่นเรียบร้อยแล้ว');
+        }
+
+        function resetDemoData() {
+            player.scores = { m1: 0, m2: 0, m3: 0 };
+            savePlayerData();
+            updateHeader();
+            renderLeaderboard();
+            showToast('รีเซ็ตคะแนนทดสอบของคุณแล้ว');
+        }
+
+        // ==================== 5. GAME ENGINE ====================
+        function startGame(gameId) {
+            clearInterval(activeTimer);
+            const monthObj = tournamentConfig.find(m => m.id === gameId);
+            if (!monthObj || !monthObj.questions || monthObj.questions.length === 0) {
+                showToast('เดือนนี้ยังไม่มีคำถาม กรุณาเพิ่มคำถามในหน้า Admin');
+                return;
+            }
+            ['hub', 'leaderboard', 'rules', 'admin'].forEach(id => {
+                const el = document.getElementById(`view-${id}`);
+                if (el) el.classList.add('hidden');
+            });
+            document.getElementById('view-game').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (monthObj.type === 'speed_quiz') initSpeedQuiz(monthObj);
+            if (monthObj.type === 'true_false') initTrueFalseBlitz(monthObj);
+            if (monthObj.type === 'matching') initMatchingGame(monthObj);
+        }
+
+        function exitGame() {
+            clearInterval(activeTimer);
+            switchTab('hub');
+        }
+
+        function finishGame(gameId, gameName, score, correctText, bonusPoints) {
+            clearInterval(activeTimer);
+            if (!player.scores) player.scores = {};
+            const oldBest = player.scores[gameId] || 0;
+            const isNewRecord = score > oldBest;
+            if (isNewRecord) {
+                player.scores[gameId] = score;
+                savePlayerData();
+            }
+            const newStreak = calculateStreakBonus(player.scores);
+            const newTotal = calculateTotal(player.scores, newStreak);
+
+            document.getElementById('summaryGameName').innerText = `คุณทำภารกิจ ${gameName} สำเร็จแล้ว`;
+            document.getElementById('summaryEarned').innerText = `${score} แต้ม`;
+            document.getElementById('summaryCorrect').innerText = correctText;
+            document.getElementById('summaryBonus').innerText = `+${bonusPoints} แต้ม`;
+            document.getElementById('summaryTotal').innerText = `${newTotal.toLocaleString()} แต้ม`;
+
+            const recBadge = document.getElementById('newRecordBadge');
+            if (isNewRecord && score > 0) recBadge.classList.remove('hidden');
+            else recBadge.classList.add('hidden');
+
+            document.getElementById('summaryModal').classList.remove('hidden');
+            updateHeader();
+
+            if (score > 0 && typeof confetti === 'function') {
+                confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+
+        function closeSummaryAndGo(tabId) {
+            document.getElementById('summaryModal').classList.add('hidden');
+            switchTab(tabId);
+        }
+
+        // --- MODE 1: SPEED QUIZ ---
+        function initSpeedQuiz(monthObj) {
+            currentGameState = {
+                monthObj,
+                questions: monthObj.questions,
+                index: 0,
+                score: 0,
+                bonusTotal: 0,
+                correctCount: 0,
+                timeLeft: 15,
+                locked: false
+            };
+            renderSpeedQuizQuestion();
+        }
+
+        function renderSpeedQuizQuestion() {
+            clearInterval(activeTimer);
+            const s = currentGameState;
+            if (s.index >= s.questions.length) {
+                finishGame(s.monthObj.id, s.monthObj.title, s.score, `${s.correctCount}/${s.questions.length} ข้อ`, s.bonusTotal);
+                return;
+            }
+
+            const qObj = s.questions[s.index];
+            s.timeLeft = 15;
+            s.locked = false;
+
+            document.getElementById('gameLiveScore').innerText = s.score;
+            document.getElementById('gameTimerText').innerText = `${s.timeLeft}s`;
+
+            const progress = ((s.index) / s.questions.length) * 100;
+            const arena = document.getElementById('gameArena');
+            arena.innerHTML = `
+                <div class="mb-6">
+                    <div class="flex justify-between text-xs font-bold text-slate-500 mb-2">
+                        <span class="text-indigo-600">SPEED QUIZ • ${s.monthObj.month}</span>
+                        <span>ข้อที่ ${s.index + 1} / ${s.questions.length}</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 transition-all duration-300" style="width: ${progress}%"></div>
+                    </div>
+                </div>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-800 leading-snug mb-6">${qObj.q}</h3>
+                <div class="grid grid-cols-1 gap-3" id="quizOptions">
+                    ${qObj.options.map((opt, idx) => `
+                        <button onclick="answerSpeedQuiz(${idx})" id="opt-${idx}" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 transition-all font-medium text-slate-700 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0">${['ก','ข','ค','ง'][idx]}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            activeTimer = setInterval(() => {
+                s.timeLeft--;
+                document.getElementById('gameTimerText').innerText = `${s.timeLeft}s`;
+                if (s.timeLeft <= 0) {
+                    clearInterval(activeTimer);
+                    answerSpeedQuiz(-1);
+                }
+            }, 1000);
+        }
+
+        function answerSpeedQuiz(selectedIdx) {
+            const s = currentGameState;
+            if (s.locked) return;
+            s.locked = true;
+            clearInterval(activeTimer);
+
+            const qObj = s.questions[s.index];
+            const isCorrect = selectedIdx === qObj.answer;
+
+            if (isCorrect) {
+                const speedBonus = Math.min(10, Math.round((s.timeLeft / 15) * 10));
+                s.score += 20 + speedBonus;
+                s.bonusTotal += speedBonus;
+                s.correctCount++;
+                document.getElementById('gameLiveScore').innerText = s.score;
+                const btn = document.getElementById(`opt-${selectedIdx}`);
+                btn.classList.replace('border-slate-200', 'border-emerald-500');
+                btn.classList.add('bg-emerald-50', 'text-emerald-800');
+            } else {
+                if (selectedIdx >= 0) {
+                    const btn = document.getElementById(`opt-${selectedIdx}`);
+                    btn.classList.replace('border-slate-200', 'border-rose-500');
+                    btn.classList.add('bg-rose-50', 'text-rose-800');
+                }
+                const correctBtn = document.getElementById(`opt-${qObj.answer}`);
+                if (correctBtn) {
+                    correctBtn.classList.replace('border-slate-200', 'border-emerald-500');
+                    correctBtn.classList.add('bg-emerald-50');
+                }
+            }
+
+            setTimeout(() => {
+                s.index++;
+                renderSpeedQuizQuestion();
+            }, 1100);
+        }
+
+        // --- MODE 2: TRUE OR FALSE BLITZ ---
+        function initTrueFalseBlitz(monthObj) {
+            currentGameState = {
+                monthObj,
+                questions: monthObj.questions,
+                index: 0,
+                score: 0,
+                bonusTotal: 0,
+                correctCount: 0,
+                combo: 0,
+                timeLeft: 45,
+                locked: false
+            };
+            document.getElementById('gameLiveScore').innerText = 0;
+            document.getElementById('gameTimerText').innerText = `45s`;
+
+            activeTimer = setInterval(() => {
+                currentGameState.timeLeft--;
+                document.getElementById('gameTimerText').innerText = `${currentGameState.timeLeft}s`;
+                if (currentGameState.timeLeft <= 0) {
+                    clearInterval(activeTimer);
+                    finishGame(monthObj.id, monthObj.title, currentGameState.score, `${currentGameState.correctCount}/${monthObj.questions.length} ข้อ`, currentGameState.bonusTotal);
+                }
+            }, 1000);
+
+            renderTrueFalseQuestion();
+        }
+
+        function renderTrueFalseQuestion() {
+            const s = currentGameState;
+            if (s.index >= s.questions.length) {
+                finishGame(s.monthObj.id, s.monthObj.title, s.score, `${s.correctCount}/${s.questions.length} ข้อ`, s.bonusTotal);
+                return;
+            }
+            const qObj = s.questions[s.index];
+            const arena = document.getElementById('gameArena');
+            arena.innerHTML = `
+                <div class="flex justify-between items-center text-xs font-bold text-slate-500 mb-6">
+                    <span class="text-emerald-600">TRUE OR FALSE BLITZ • ${s.monthObj.month}</span>
+                    <div class="flex items-center gap-2">
+                        ${s.combo >= 2 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 animate-pulse">Combo x${s.combo >= 4 ? '1.5' : '1.2'}!</span>` : ''}
+                        <span>ข้อที่ ${s.index + 1} / ${s.questions.length}</span>
+                    </div>
+                </div>
+                <div class="bg-slate-50 rounded-3xl p-8 text-center border border-slate-100 mb-8 min-h-[160px] flex items-center justify-center">
+                    <h3 class="text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed">"${qObj.q}"</h3>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="answerTrueFalse(true)" class="py-6 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xl shadow-lg shadow-emerald-500/20 transition-all active:scale-95 flex flex-col items-center justify-center gap-1">
+                        <i data-lucide="check" class="w-8 h-8"></i>
+                        <span>ใช่ (True)</span>
+                    </button>
+                    <button onclick="answerTrueFalse(false)" class="py-6 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xl shadow-lg shadow-rose-500/20 transition-all active:scale-95 flex flex-col items-center justify-center gap-1">
+                        <i data-lucide="x" class="w-8 h-8"></i>
+                        <span>ไม่ใช่ (False)</span>
+                    </button>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function answerTrueFalse(choice) {
+            const s = currentGameState;
+            const qObj = s.questions[s.index];
+            if (choice === qObj.answer) {
+                s.combo++;
+                s.correctCount++;
+                const base = 15;
+                const bonus = s.combo >= 4 ? 8 : (s.combo >= 2 ? 3 : 0);
+                s.score += base + bonus;
+                s.bonusTotal += bonus;
+                document.getElementById('gameLiveScore').innerText = s.score;
+            } else {
+                s.combo = 0;
+            }
+            s.index++;
+            renderTrueFalseQuestion();
+        }
+
+        // --- MODE 3: MATCHING GAME ---
+        function initMatchingGame(monthObj) {
+            const pairs = monthObj.questions;
+            const terms = [...pairs].sort(() => Math.random() - 0.5);
+            const defs = [...pairs].sort(() => Math.random() - 0.5);
+
+            currentGameState = {
+                monthObj,
+                pairs,
+                terms,
+                defs,
+                selectedTerm: null,
+                selectedDef: null,
+                matchedIds: [],
+                score: 0,
+                timeLeft: 60
+            };
+
+            document.getElementById('gameLiveScore').innerText = 0;
+            document.getElementById('gameTimerText').innerText = `60s`;
+
+            activeTimer = setInterval(() => {
+                currentGameState.timeLeft--;
+                document.getElementById('gameTimerText').innerText = `${currentGameState.timeLeft}s`;
+                if (currentGameState.timeLeft <= 0) {
+                    clearInterval(activeTimer);
+                    finishGame(monthObj.id, monthObj.title, currentGameState.score, `${currentGameState.matchedIds.length}/${pairs.length} คู่`, 0);
+                }
+            }, 1000);
+
+            renderMatchingBoard();
+        }
+
+        function renderMatchingBoard() {
+            const s = currentGameState;
+            const arena = document.getElementById('gameArena');
+            arena.innerHTML = `
+                <div class="flex justify-between items-center text-xs font-bold text-slate-500 mb-4">
+                    <span class="text-purple-600">MATCHING GAME • ${s.monthObj.month}</span>
+                    <span>จับคู่สำเร็จ ${s.matchedIds.length} / ${s.pairs.length}</span>
+                </div>
+                <p class="text-sm text-slate-500 mb-6">คลิกเลือกคำศัพท์ด้านซ้าย แล้วคลิกความหมายที่ถูกต้องด้านขวา</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-3">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">คำศัพท์ (Term)</div>
+                        ${s.terms.map(item => `
+                            <button onclick="selectMatch('term', '${item.id}')" id="term-${item.id}" class="match-item w-full p-4 rounded-2xl border-2 border-slate-200 bg-white text-left font-bold text-slate-800 shadow-sm ${s.matchedIds.includes(item.id) ? 'matched' : ''} ${s.selectedTerm === item.id ? 'selected' : ''}">
+                                ${item.term}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="space-y-3">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">ความหมาย (Definition)</div>
+                        ${s.defs.map(item => `
+                            <button onclick="selectMatch('def', '${item.id}')" id="def-${item.id}" class="match-item w-full p-4 rounded-2xl border-2 border-slate-200 bg-white text-left text-sm font-medium text-slate-700 shadow-sm ${s.matchedIds.includes(item.id) ? 'matched' : ''} ${s.selectedDef === item.id ? 'selected' : ''}">
+                                ${item.def}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectMatch(type, id) {
+            const s = currentGameState;
+            if (s.matchedIds.includes(id)) return;
+
+            if (type === 'term') s.selectedTerm = id;
+            if (type === 'def') s.selectedDef = id;
+            renderMatchingBoard();
+
+            if (s.selectedTerm && s.selectedDef) {
+                if (s.selectedTerm === s.selectedDef) {
+                    s.matchedIds.push(s.selectedTerm);
+                    s.score += 25;
+                    document.getElementById('gameLiveScore').innerText = s.score;
+                    s.selectedTerm = null;
+                    s.selectedDef = null;
+                    renderMatchingBoard();
+
+                    if (s.matchedIds.length === s.pairs.length) {
+                        const timeBonus = Math.min(50, Math.round(s.timeLeft * 0.8));
+                        s.score += timeBonus;
+                        setTimeout(() => {
+                            finishGame(s.monthObj.id, s.monthObj.title, s.score, `${s.pairs.length}/${s.pairs.length} คู่`, timeBonus);
+                        }, 400);
+                    }
+                } else {
+                    const tEl = document.getElementById(`term-${s.selectedTerm}`);
+                    const dEl = document.getElementById(`def-${s.selectedDef}`);
+                    if (tEl) tEl.classList.add('wrong');
+                    if (dEl) dEl.classList.add('wrong');
+                    s.selectedTerm = null;
+                    s.selectedDef = null;
+                    setTimeout(() => renderMatchingBoard(), 450);
+                }
+            }
+        }
+
+        // ==================== 6. INIT ====================
+        window.onload = () => {
+            // เพิ่มรายชื่อทดสอบระบบ 620005 หากยังไม่มีในฐานข้อมูล
+            if (!employeesDB['620005']) {
+                employeesDB['620005'] = { id: '620005', name: 'นภสร ทีสกุล', dept: 'ISSM', scores: {} };
+                saveEmployeesDB();
+            }
+            if (!currentEmpId || !employeesDB[currentEmpId]) {
+                document.getElementById('loginGateModal').classList.remove('hidden');
+            } else {
+                document.getElementById('loginGateModal').classList.add('hidden');
+                player = employeesDB[currentEmpId];
+            }
+            updateHeader();
+            renderGameHub();
+            renderRulesView();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
