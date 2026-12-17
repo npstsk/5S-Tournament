@@ -501,6 +501,13 @@
         const STORAGE_KEY_WINNERS = 'akt_2027_winners_v1';
         const STORAGE_KEY_GSHEET_URL = 'akt_2027_gsheet_url';
 
+        // นำลิงก์ Google Apps Script Web App URL มาวางแทนที่ '' ด้านล่างนี้ เพื่อให้ทุกเครื่องเชื่อมต่ออัตโนมัติ
+        const DEFAULT_GSHEET_URL = '';
+
+        function getGSheetUrl() {
+            return localStorage.getItem(STORAGE_KEY_GSHEET_URL) || DEFAULT_GSHEET_URL;
+        }
+
         const GAME_TYPES_META = {
             speed_quiz: { label: 'Speed Quiz', subtitle: 'ตอบไวได้แต้มเยอะ', icon: 'zap', color: 'from-blue-600 to-indigo-600', textAccent: 'text-indigo-600' },
             true_false: { label: 'True or False Blitz', subtitle: 'ใช่หรือไม่ใช่ (Combo)', icon: 'check-circle-2', color: 'from-emerald-500 to-teal-600', textAccent: 'text-emerald-600' },
@@ -607,6 +614,7 @@
             if (currentEmpId && employeesDB[currentEmpId]) {
                 employeesDB[currentEmpId] = player;
                 saveEmployeesDB();
+                autoSyncUp();
             }
         }
         function showToast(msg) {
@@ -645,13 +653,20 @@
         }
 
         // LOGIN & PROFILE
-        function handleEmployeeLogin(e) {
+        async function handleEmployeeLogin(e) {
             if (e) e.preventDefault();
             const empId = document.getElementById('loginEmpId').value.trim().toUpperCase();
             const errEl = document.getElementById('loginErrorMsg');
             if (empId === '620005' && !employeesDB['620005']) {
                 employeesDB['620005'] = { id: '620005', name: 'นภสร ทีสกุล', dept: 'ISSM', isAdmin: true, scores: {} };
                 saveEmployeesDB();
+            }
+            if (!employeesDB[empId]) {
+                const url = getGSheetUrl();
+                if (url) {
+                    showToast('กำลังตรวจสอบรายชื่อล่าสุดจากฐานข้อมูล...');
+                    await autoSyncDown(true);
+                }
             }
             if (!employeesDB[empId]) {
                 errEl.classList.remove('hidden');
@@ -1050,7 +1065,7 @@
                     <td class="py-3 px-3 text-center font-bold text-indigo-600">${(m.questions || []).length}</td>
                 </tr>`).join('');
         }
-        function updateMonthField(idx, field, val) { tournamentConfig[idx][field] = val; saveConfig(); renderAdminSchedule(); renderGameHub(); showToast('บันทึกการตั้งค่าแล้ว'); }
+        function updateMonthField(idx, field, val) { tournamentConfig[idx][field] = val; saveConfig(); autoSyncUp(); renderAdminSchedule(); renderGameHub(); showToast('บันทึกการตั้งค่าแล้ว'); }
 
         function populateAdminMonthSelect() {
             const sel = document.getElementById('adminMonthSelect');
@@ -1184,6 +1199,7 @@
             }
             editingQuestionIndex = null;
             saveConfig();
+            autoSyncUp();
             renderAdminQuestions();
             renderAdminSchedule();
             renderGameHub();
@@ -1194,7 +1210,7 @@
             if (m) {
                 m.questions.splice(idx, 1);
                 if (editingQuestionIndex === idx) editingQuestionIndex = null;
-                saveConfig(); renderAdminQuestions(); renderAdminSchedule(); renderGameHub(); showToast('ลบคำถามแล้ว');
+                saveConfig(); autoSyncUp(); renderAdminQuestions(); renderAdminSchedule(); renderGameHub(); showToast('ลบคำถามแล้ว');
             }
         }
 
@@ -1229,6 +1245,7 @@
             if (!employeesDB[id]) return;
             employeesDB[id].isAdmin = !employeesDB[id].isAdmin;
             saveEmployeesDB();
+            autoSyncUp();
             if (id === currentEmpId) player = employeesDB[id];
             renderAdminEmployees();
             showToast(`อัปเดตสิทธิ์ของ ${id} เรียบร้อยแล้ว`);
@@ -1241,10 +1258,10 @@
             const isAdmin = document.getElementById('newEmpIsAdmin').checked;
             if (!id || !name) return;
             employeesDB[id] = { id, name, dept, isAdmin, scores: {} };
-            saveEmployeesDB(); e.target.reset(); renderAdminEmployees(); renderLeaderboard(); showToast(`เพิ่มพนักงาน ${id} เรียบร้อย`);
+            saveEmployeesDB(); autoSyncUp(); e.target.reset(); renderAdminEmployees(); renderLeaderboard(); showToast(`เพิ่มพนักงาน ${id} เรียบร้อย`);
         }
         function deleteAdminEmployee(id) {
-            delete employeesDB[id]; saveEmployeesDB(); renderAdminEmployees(); renderLeaderboard(); showToast('ลบรายชื่อพนักงานแล้ว');
+            delete employeesDB[id]; saveEmployeesDB(); autoSyncUp(); renderAdminEmployees(); renderLeaderboard(); showToast('ลบรายชื่อพนักงานแล้ว');
         }
 
         function populateLuckyDrawMonths() {
@@ -1268,13 +1285,13 @@
             if (eligible.length === 0) { showToast('ไม่มีผู้เล่นที่มีคะแนนในเดือนนี้'); return; }
             const picked = [...eligible].sort(() => Math.random() - 0.5).slice(0, Math.min(count, eligible.length)).map(p => ({ id: p.id, name: p.name, dept: p.dept, score: p.scores[monthId] || 0 }));
             winnersDB[monthId] = { prize, list: picked, drawnAt: new Date().toLocaleString('th-TH') };
-            saveWinnersDB(); renderLuckyDrawAdminResult(); renderWinnersView();
+            saveWinnersDB(); autoSyncUp(); renderLuckyDrawAdminResult(); renderWinnersView();
             if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
             showToast(`สุ่มผู้โชคดีจำนวน ${picked.length} คนเรียบร้อยแล้ว!`);
         }
         function clearMonthWinners() {
             const monthId = document.getElementById('luckyDrawMonthSelect').value;
-            delete winnersDB[monthId]; saveWinnersDB(); renderLuckyDrawAdminResult(); renderWinnersView(); showToast('ล้างผลผู้โชคดีของเดือนนี้แล้ว');
+            delete winnersDB[monthId]; saveWinnersDB(); autoSyncUp(); renderLuckyDrawAdminResult(); renderWinnersView(); showToast('ล้างผลผู้โชคดีของเดือนนี้แล้ว');
         }
         function renderLuckyDrawAdminResult() {
             const monthId = document.getElementById('luckyDrawMonthSelect')?.value;
@@ -1286,8 +1303,33 @@
         }
 
         function saveGSheetUrl() { localStorage.setItem(STORAGE_KEY_GSHEET_URL, document.getElementById('gsheetUrlInput').value.trim()); showToast('บันทึก Google Sheet URL แล้ว'); }
+
+        async function autoSyncUp() {
+            const url = getGSheetUrl();
+            if (!url) return;
+            try {
+                await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'sync_all', employeesDB, winnersDB, tournamentConfig }) });
+            } catch (e) {}
+        }
+
+        async function autoSyncDown(silent = false) {
+            const url = getGSheetUrl();
+            if (!url) return;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.employeesDB) { employeesDB = data.employeesDB; saveEmployeesDB(); }
+                if (data.winnersDB) { winnersDB = data.winnersDB; saveWinnersDB(); }
+                if (data.tournamentConfig) { tournamentConfig = data.tournamentConfig; saveConfig(); }
+                updateHeader(); renderLeaderboard(); renderWinnersView(); renderGameHub();
+                if (!silent) showToast('ดึงข้อมูลล่าสุดสำเร็จ');
+            } catch (e) {
+                if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก URL นี้ได้');
+            }
+        }
+
         async function syncToGoogleSheet() {
-            const url = localStorage.getItem(STORAGE_KEY_GSHEET_URL);
+            const url = getGSheetUrl();
             if (!url) { showToast('กรุณากรอกและบันทึก URL ก่อน'); return; }
             try {
                 await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'sync_all', employeesDB, winnersDB, tournamentConfig }) });
@@ -1295,22 +1337,18 @@
             } catch (e) { showToast('เกิดข้อผิดพลาดในการส่งข้อมูล'); }
         }
         async function syncFromGoogleSheet() {
-            const url = localStorage.getItem(STORAGE_KEY_GSHEET_URL);
+            const url = getGSheetUrl();
             if (!url) { showToast('กรุณากรอกและบันทึก URL ก่อน'); return; }
-            try {
-                const res = await fetch(url);
-                const data = await res.json();
-                if (data.employeesDB) { employeesDB = data.employeesDB; saveEmployeesDB(); }
-                if (data.winnersDB) { winnersDB = data.winnersDB; saveWinnersDB(); }
-                if (data.tournamentConfig) { tournamentConfig = data.tournamentConfig; saveConfig(); }
-                updateHeader(); renderLeaderboard(); renderWinnersView(); renderGameHub(); showToast('ดึงข้อมูลล่าสุดสำเร็จ');
-            } catch (e) { showToast('ไม่สามารถดึงข้อมูลจาก URL นี้ได้'); }
+            await autoSyncDown(false);
         }
 
-        window.onload = () => {
+        window.onload = async () => {
             if (!employeesDB['620005']) {
                 employeesDB['620005'] = { id: '620005', name: 'นภสร ทีสกุล', dept: 'ISSM', isAdmin: true, scores: {} };
                 saveEmployeesDB();
+            }
+            if (getGSheetUrl()) {
+                await autoSyncDown(true);
             }
             if (!currentEmpId || !employeesDB[currentEmpId]) {
                 document.getElementById('loginGateModal').classList.remove('hidden');
