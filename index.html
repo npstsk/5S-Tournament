@@ -875,9 +875,44 @@
                 return;
             }
             container.innerHTML = monthIds.map(mId => {
-                const mObj = tournamentConfig.find(m => m.id === mId) || { month: mId, title: '' };
+                const mObj = tournamentConfig.find(m => m.id === mId) || { month: mId, title: '', type: 'speed_quiz', questions: [] };
                 const data = winnersDB[mId];
-                return `<div class="glass-card rounded-3xl p-6 sm:p-8 shadow-sm border border-amber-200 bg-gradient-to-br from-white to-amber-50/40"><div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-5 pb-4 border-b border-amber-100"><div><div class="text-xs font-bold text-amber-600 uppercase">${mObj.month}</div><h3 class="text-xl font-extrabold text-slate-800">${mObj.title}</h3></div><span class="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200">รางวัล: ${data.prize || 'ของรางวัลพิเศษ'}</span></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${data.list.map((w, idx) => `<div class="flex items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white font-extrabold flex items-center justify-center shrink-0">#${idx + 1}</div><div class="min-w-0"><div class="font-bold text-slate-800 truncate">${w.name}</div><div class="text-xs text-slate-500 truncate">${w.id} • ${w.dept}</div></div></div>`).join('')}</div></div>`;
+                const questions = mObj.questions || [];
+                let answersHtml = '';
+                if (questions.length > 0) {
+                    const itemsHtml = questions.map((q, i) => {
+                        let ansText = '-';
+                        if (mObj.type === 'speed_quiz') {
+                            ansText = (q.options && q.options[q.answer]) || '-';
+                            return `<div class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm space-y-1">
+                                <div class="font-bold text-slate-800">${i + 1}. ${q.q}</div>
+                                <div class="text-emerald-700 font-semibold flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i> เฉลย: ${ansText}</div>
+                            </div>`;
+                        } else if (mObj.type === 'true_false') {
+                            ansText = q.answer ? 'ใช่ (TRUE)' : 'ไม่ใช่ (FALSE)';
+                            const ansColor = q.answer ? 'text-emerald-700' : 'text-rose-600';
+                            return `<div class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm space-y-1">
+                                <div class="font-bold text-slate-800">${i + 1}. ${q.q}</div>
+                                <div class="${ansColor} font-semibold flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i> เฉลย: ${ansText}</div>
+                            </div>`;
+                        } else {
+                            return `<div class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                <div class="font-bold text-purple-700">${i + 1}. ${q.term}</div>
+                                <div class="text-slate-600 font-medium flex items-center gap-1.5"><i data-lucide="arrow-right" class="w-3.5 h-3.5 text-purple-400 hidden sm:inline"></i> ${q.def}</div>
+                            </div>`;
+                        }
+                    }).join('');
+                    answersHtml = `
+                        <details class="mt-5 pt-4 border-t border-amber-100 group">
+                            <summary class="cursor-pointer list-none flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/80 hover:bg-white border border-amber-200/80 text-sm font-bold text-indigo-700 transition-colors">
+                                <span class="flex items-center gap-2"><i data-lucide="book-open-check" class="w-4 h-4"></i> ดูเฉลยคำถามประจำ${mObj.month} (${questions.length} ข้อ)</span>
+                                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform group-open:rotate-180"></i>
+                            </summary>
+                            <div class="mt-3 space-y-2.5">${itemsHtml}</div>
+                        </details>
+                    `;
+                }
+                return `<div class="glass-card rounded-3xl p-6 sm:p-8 shadow-sm border border-amber-200 bg-gradient-to-br from-white to-amber-50/40"><div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-5 pb-4 border-b border-amber-100"><div><div class="text-xs font-bold text-amber-600 uppercase">${mObj.month}</div><h3 class="text-xl font-extrabold text-slate-800">${mObj.title}</h3></div><span class="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200">รางวัล: ${data.prize || 'ของรางวัลพิเศษ'}</span></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${data.list.map((w, idx) => `<div class="flex items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white font-extrabold flex items-center justify-center shrink-0">#${idx + 1}</div><div class="min-w-0"><div class="font-bold text-slate-800 truncate">${w.name}</div><div class="text-xs text-slate-500 truncate">${w.id} • ${w.dept}</div></div></div>`).join('')}</div>${answersHtml}</div>`;
             }).join('');
             lucide.createIcons();
         }
