@@ -682,12 +682,23 @@
         // LOGIN & PROFILE
         async function handleEmployeeLogin(e) {
             if (e) e.preventDefault();
-            const empId = document.getElementById('loginEmpId').value.trim().toUpperCase();
+            const inputEl = document.getElementById('loginEmpId');
             const errEl = document.getElementById('loginErrorMsg');
+            const empId = (inputEl ? inputEl.value : '').trim().toUpperCase();
+
+            if (!empId) {
+                if (errEl) {
+                    errEl.innerText = 'กรุณากรอกรหัสพนักงาน';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
             if (empId === '620005' && !employeesDB['620005']) {
                 employeesDB['620005'] = { id: '620005', name: 'นภสร ทีสกุล', dept: 'ISSM', isAdmin: true, scores: {} };
                 saveEmployeesDB();
             }
+
             if (!employeesDB[empId]) {
                 const url = getGSheetUrl();
                 if (url) {
@@ -695,18 +706,29 @@
                     await autoSyncDown(true);
                 }
             }
+
             if (!employeesDB[empId]) {
-                errEl.classList.remove('hidden');
+                if (errEl) {
+                    errEl.innerText = 'ไม่พบรหัสพนักงานนี้ในระบบ กรุณาติดต่อทีมงาน (Admin)';
+                    errEl.classList.remove('hidden');
+                }
                 return;
             }
-            errEl.classList.add('hidden');
-            currentEmpId = empId;
-            localStorage.setItem(STORAGE_KEY_CURRENT_EMP, empId);
-            player = employeesDB[empId];
-            document.getElementById('loginGateModal').classList.add('hidden');
-            updateHeader();
-            renderGameHub();
-            showToast(`ยินดีต้อนรับคุณ ${player.name}`);
+
+            try {
+                if (errEl) errEl.classList.add('hidden');
+                currentEmpId = empId;
+                localStorage.setItem(STORAGE_KEY_CURRENT_EMP, empId);
+                player = employeesDB[empId];
+                document.getElementById('loginGateModal').classList.add('hidden');
+                updateHeader();
+                renderGameHub();
+                showToast(`ยินดีต้อนรับคุณ ${player.name}`);
+            } catch (err) {
+                console.error('Login UI error:', err);
+                document.getElementById('loginGateModal').classList.add('hidden');
+                showToast('เข้าสู่ระบบสำเร็จ');
+            }
         }
 
         function logoutEmployee() {
@@ -1344,15 +1366,29 @@
         async function autoSyncDown(silent = false) {
             const url = getGSheetUrl();
             if (!url) return;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 4000);
             try {
-                const res = await fetch(url);
+                const res = await fetch(url, { signal: controller.signal });
+                clearTimeout(timer);
                 const data = await res.json();
-                if (data.employeesDB) { employeesDB = data.employeesDB; saveEmployeesDB(); }
-                if (data.winnersDB) { winnersDB = data.winnersDB; saveWinnersDB(); }
-                if (data.tournamentConfig) { tournamentConfig = data.tournamentConfig; saveConfig(); }
+                if (data && data.employeesDB && typeof data.employeesDB === 'object') {
+                    employeesDB = data.employeesDB;
+                    saveEmployeesDB();
+                }
+                if (data && data.winnersDB && typeof data.winnersDB === 'object') {
+                    winnersDB = data.winnersDB;
+                    saveWinnersDB();
+                }
+                if (data && Array.isArray(data.tournamentConfig) && data.tournamentConfig.length > 0) {
+                    tournamentConfig = data.tournamentConfig;
+                    saveConfig();
+                }
                 updateHeader(); renderLeaderboard(); renderWinnersView(); renderGameHub();
                 if (!silent) showToast('ดึงข้อมูลล่าสุดสำเร็จ');
             } catch (e) {
+                clearTimeout(timer);
+                console.warn('autoSyncDown skipped:', e);
                 if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก URL นี้ได้');
             }
         }
