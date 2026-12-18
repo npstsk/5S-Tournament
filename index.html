@@ -141,7 +141,7 @@
             </div>
             <div>
                 <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2"><i data-lucide="calendar" class="w-5 h-5 text-indigo-600"></i> ตารางการแข่งขันประจำเดือน</h3>
-                <p class="text-sm text-slate-500">คุณสามารถเล่นซ้ำเพื่อทำคะแนนสูงสุด (Best Score) ของแต่ละเดือนได้</p>
+                <p class="text-sm text-slate-500">พนักงานสามารถเข้าร่วมเล่นได้ 1 ครั้งต่อเดือนเท่านั้น (ไม่สามารถเล่นซ้ำได้)</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="gameCardsContainer"></div>
         </section>
@@ -760,16 +760,17 @@
             const lb = getLeaderboardData();
             const myRank = lb.findIndex(x => x.id === currentEmpId) + 1;
             const openCount = tournamentConfig.filter(m => m.status === 'open').length;
-            const playedCount = tournamentConfig.filter(m => (player.scores && Number(player.scores[m.id]) > 0)).length;
+            const playedCount = tournamentConfig.filter(m => (player.scores && player.scores[m.id] !== undefined)).length;
             document.getElementById('hubRankBadge').innerText = myRank > 0 ? `#${myRank}` : '#-';
             document.getElementById('hubPlayedCount').innerText = `${playedCount}/${openCount}`;
 
             container.innerHTML = tournamentConfig.map(m => {
                 const meta = GAME_TYPES_META[m.type] || GAME_TYPES_META.speed_quiz;
-                const bestScore = (player.scores && player.scores[m.id]) || 0;
+                const hasPlayed = player.scores && player.scores[m.id] !== undefined;
+                const bestScore = hasPlayed ? Number(player.scores[m.id]) : 0;
                 const isOpen = m.status === 'open' && m.questions && m.questions.length > 0;
                 return `
-                    <div class="glass-card rounded-3xl overflow-hidden border border-slate-200 flex flex-col ${isOpen ? 'game-card-hover' : 'opacity-70'}">
+                    <div class="glass-card rounded-3xl overflow-hidden border border-slate-200 flex flex-col ${isOpen && !hasPlayed ? 'game-card-hover' : 'opacity-80'}">
                         <div class="h-24 bg-gradient-to-r ${meta.color} p-5 flex justify-between items-start text-white relative">
                             <div>
                                 <span class="text-xs font-bold uppercase tracking-wider opacity-90">${m.month}</span>
@@ -784,12 +785,15 @@
                             </div>
                             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
                                 <div class="text-xs">
-                                    <span class="text-slate-400">สถิติของคุณ:</span>
-                                    <span class="font-bold ${bestScore > 0 ? 'text-emerald-600' : 'text-slate-500'} ml-1">${bestScore > 0 ? bestScore + ' แต้ม' : 'ยังไม่เล่น'}</span>
+                                    <span class="text-slate-400">คะแนนของคุณ:</span>
+                                    <span class="font-bold ${hasPlayed ? 'text-emerald-600' : 'text-slate-500'} ml-1">${hasPlayed ? bestScore + ' แต้ม' : 'ยังไม่เล่น'}</span>
                                 </div>
-                                ${isOpen
-                                    ? `<button onclick="startGame('${m.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"><i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i> ${bestScore > 0 ? 'เล่นอีกครั้ง' : 'เริ่มเล่น'}</button>`
-                                    : `<span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold">ยังไม่เปิด</span>`
+                                ${hasPlayed
+                                    ? `<span class="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> เล่นแล้ว</span>`
+                                    : (isOpen
+                                        ? `<button onclick="startGame('${m.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"><i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i> เริ่มเล่น</button>`
+                                        : `<span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold">ยังไม่เปิด</span>`
+                                    )
                                 }
                             </div>
                         </div>
@@ -928,6 +932,10 @@
         function startGame(monthId) {
             const mObj = tournamentConfig.find(m => m.id === monthId);
             if (!mObj || !mObj.questions || mObj.questions.length === 0) return;
+            if (player.scores && player.scores[monthId] !== undefined) {
+                showToast('คุณได้เล่นเกมส์ประจำเดือนนี้ไปแล้ว (จำกัด 1 ครั้งต่อเดือน)');
+                return;
+            }
             switchTab('game');
             currentGameState = { monthObj: mObj, idx: 0, score: 0, correct: 0, bonus: 0, combo: 0, timeLeft: 15 };
             if (mObj.type === 'speed_quiz') renderSpeedQuizQ();
@@ -1048,16 +1056,17 @@
         function finishGame(monthId, title, score, correctText, bonus) {
             clearInterval(activeTimer);
             if (!player.scores) player.scores = {};
-            const prev = Number(player.scores[monthId]) || 0;
-            const isRecord = score > prev;
-            if (isRecord) { player.scores[monthId] = score; savePlayerData(); }
+            if (player.scores[monthId] === undefined) {
+                player.scores[monthId] = score;
+                savePlayerData();
+            }
             const st = calcPlayerStats(player.scores);
             document.getElementById('summaryGameName').innerText = title;
             document.getElementById('summaryEarned').innerText = `${score} แต้ม`;
             document.getElementById('summaryCorrect').innerText = correctText;
             document.getElementById('summaryBonus').innerText = `+${bonus} แต้ม`;
             document.getElementById('summaryTotal').innerText = `${st.total.toLocaleString()} แต้ม`;
-            document.getElementById('newRecordBadge').classList.toggle('hidden', !isRecord);
+            document.getElementById('newRecordBadge').classList.add('hidden');
             document.getElementById('summaryModal').classList.remove('hidden');
             updateHeader();
             if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
